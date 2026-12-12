@@ -72,6 +72,7 @@ tf-front-fiap/
 │   │   ├── pictogramas/            # Pictogramas das palavras (OpenMoji, CC BY-SA 4.0)
 │   │   └── ilustracoes/            # Ilustrações SVG do tema
 │   ├── eslint.config.mjs           # Regras do ESLint + SonarJS
+│   ├── vercel.json                 # Build, saída, cache e cabeçalhos de segurança na Vercel
 │   └── src/
 │       ├── environments/environment.ts   # useMock, URL da API e timeout
 │       └── app/
@@ -133,8 +134,7 @@ Em [`frontend/src/environments/environment.ts`](./frontend/src/environments/envi
 
 1. Importe o repositório na Vercel.
 2. Em **Root Directory**, escolha `frontend`.
-3. Framework preset: **Angular**. O build é `npm run build` e a saída fica em `dist/vocabulando/browser`.
-4. Clique em **Deploy**.
+3. Clique em **Deploy**. O resto vem do [`frontend/vercel.json`](./frontend/vercel.json): instalação com `npm ci`, build com `npm run build`, saída em `dist/vocabulando/browser`, cache de 1 ano para os arquivos com hash (`main-*.js`, `styles-*.css`) e cabeçalhos de segurança. A versão do Node vem do `engines` do `package.json`.
 
 ### Netlify (alternativa)
 
