@@ -1,0 +1,17 @@
+<div class="mx-auto max-w-xl pt-4 text-center" role="alert">
+  <span
+    class="mx-auto grid size-12 place-items-center rounded-full bg-margin-50 text-margin-500"
+    aria-hidden="true"
+  >
+    <app-icon class="size-7" name="alert" />
+  </span>
+  <p class="mt-4 stat-label">Nível {{ level().number }}</p>
+  <h1 class="mt-0.5 text-2xl font-black tracking-tight text-ink sm:text-3xl">
+    {{ error().title }}
+  </h1>
+  <p class="mx-auto mt-2 max-w-prose text-muted">{{ error().message }}</p>
+  <div class="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+    <button type="button" class="btn-primary" (click)="tryAgain()">Tentar de novo</button>
+    <button type="button" class="btn-secondary" (click)="showLevels()">Ver níveis</button>
+  </div>
+</div>

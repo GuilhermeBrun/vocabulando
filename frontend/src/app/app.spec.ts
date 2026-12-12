@@ -3,18 +3,24 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { THEME_STORAGE_KEY } from '@core/theme';
+import { GAME_TIMING } from '@pages/game-board';
+import { Pronunciation, SOUND_STORAGE_KEY } from '@shared/audio';
+import {
+  LevelResult,
+  MockWordsApi,
+  NOTEBOOK_STORAGE_KEY,
+  PROGRESS_STORAGE_KEY,
+  WORDS_URL,
+  WordsApi,
+} from '@shared/data-access';
+import { DECK_RANDOM, LEVELS } from '@shared/game';
+
 import mockResponse from '../../../backend/mock/ask.json';
-import { App, FinishedScreen, SLOW_REQUEST_MS, Screen, pageTurn } from './app';
-import { SOUND_STORAGE_KEY } from './audio/game-sound';
-import { Pronunciation } from './audio/pronunciation';
-import { GAME_TIMING } from './game/game-board';
-import { LevelResult, PROGRESS_STORAGE_KEY } from './game/game-progress';
-import { LEVELS } from './game/levels';
-import { DECK_RANDOM } from './game/memory-deck';
-import { THEME_STORAGE_KEY } from './theme/color-theme';
-import { MockWordsApi } from './words/mock-words-api';
-import { NOTEBOOK_STORAGE_KEY } from './words/word-notebook';
-import { WORDS_URL, WordsApi } from './words/words-api';
+import { App } from './app';
+import { SLOW_REQUEST_MS } from './app.constants';
+import { FinishedScreen, Screen } from './app.types';
+import { pageTurn } from './app.utils';
 
 /** Com o embaralhamento fixo, as cartas ficam: palavra 0, significado 0, palavra 1, significado 1… */
 const keepOrder = () => 0.999;

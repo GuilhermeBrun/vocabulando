@@ -1,0 +1,30 @@
+<section
+  class="mx-auto"
+  [class]="layout().width"
+  aria-labelledby="titulo-carregando"
+  aria-busy="true"
+>
+  <p class="stat-label">Nível {{ level().number }}</p>
+  <h1 id="titulo-carregando" class="mt-0.5 text-3xl font-black tracking-tight text-ink sm:text-4xl">
+    Embaralhando as cartas…
+  </h1>
+  <p class="sr-only" role="status">Carregando as palavras.</p>
+  @if (slow()) {
+    <p
+      class="mt-4 border-l-4 border-marker-400 py-1 pl-3 font-semibold text-marker-800"
+      data-testid="slow-notice"
+    >
+      A primeira carga pode levar até 1 minuto.
+    </p>
+  }
+  <ul
+    class="mt-6 grid gap-3 sm:gap-5"
+    [class]="layout().columns"
+    aria-hidden="true"
+    data-testid="skeleton"
+  >
+    @for (item of skeletonCards(); track item) {
+      <li class="card-back aspect-[3/4] rounded-md opacity-50 motion-safe:animate-pulse"></li>
+    }
+  </ul>
+</section>

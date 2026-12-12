@@ -1,6 +1,4 @@
-import { DOCUMENT } from '@angular/common';
 import {
-  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -9,104 +7,62 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { AppFooter, AppHeader } from '@core/layout';
+import { PageTurn } from '@core/page-turn';
+import { ErrorScreen } from '@pages/error-screen';
+import { BoardResult, GameBoard } from '@pages/game-board';
+import { Home, MenuTab } from '@pages/home';
+import { LevelSummary } from '@pages/level-summary';
+import { LoadingScreen } from '@pages/loading-screen';
+import { QuickQuiz } from '@pages/quick-quiz';
+import { StudyDeck } from '@pages/study-deck';
+import { GameSound } from '@shared/audio';
+import {
+  GameProgress,
+  WORDS_ERRORS,
+  Word,
+  WordNotebook,
+  WordsApi,
+  describeWordsError,
+} from '@shared/data-access';
+import { DECK_RANDOM, Level, createDeck, nextLevelOf, pickWords, starsFor } from '@shared/game';
 import { Subscription } from 'rxjs';
 
-import { GameSound } from './audio/game-sound';
-import { BoardResult, GameBoard } from './game/game-board';
-import { GameProgress, LevelResult } from './game/game-progress';
-import { LevelSelect } from './game/level-select';
-import { LevelSummary } from './game/level-summary';
-import { LEVELS, Level, boardLayout } from './game/levels';
-import { DECK_RANDOM, MemoryCard, createDeck, pickWords, starsFor } from './game/memory-deck';
-import { RULE_HEIGHT_PX } from './on-lines';
-import { NotebookView } from './study/notebook-view';
-import { QuickQuiz } from './study/quick-quiz';
-import { StudyDeck } from './study/study-deck';
-import { ColorTheme } from './theme/color-theme';
-import { describeWordsError } from './words/describe-words-error';
-import { Word, WordsError } from './words/word.model';
-import { WordNotebook } from './words/word-notebook';
-import { WordsApi } from './words/words-api';
+import { SLOW_REQUEST_MS } from './app.constants';
+import { FinishedScreen, Screen } from './app.types';
+import { pageTurn } from './app.utils';
 
-/** Depois desse tempo carregando, a tela avisa que a API pode estar acordando. */
-export const SLOW_REQUEST_MS = 5_000;
-
-export type MenuTab = 'levels' | 'notebook';
-
-export interface FinishedScreen {
-  readonly name: 'finished';
-  readonly level: Level;
-  readonly words: readonly Word[];
-  readonly result: LevelResult;
-  readonly memoryErrors: number;
-  /** Na primeira vez comemora (confete, carimbo); na volta do estudo, não. */
-  readonly celebrate: boolean;
-}
-
-export type Screen =
-  | { readonly name: 'menu'; readonly tab: MenuTab }
-  | { readonly name: 'loading'; readonly level: Level }
-  | { readonly name: 'error'; readonly level: Level; readonly error: WordsError }
-  /** Estudo das palavras do nível, antes de jogar. */
-  | { readonly name: 'study'; readonly level: Level; readonly words: readonly Word[] }
-  | {
-      readonly name: 'playing';
-      readonly level: Level;
-      readonly words: readonly Word[];
-      readonly deck: readonly MemoryCard[];
-    }
-  | FinishedScreen
-  /** Continuar estudando depois do nível: rever as fichas ou fazer o quiz. */
-  | { readonly name: 'review'; readonly from: FinishedScreen }
-  | { readonly name: 'quiz'; readonly from: FinishedScreen };
-
-/** Para que lado a folha do caderno vira na troca de tela (ver styles.css). */
-type PageTurn = 'forward' | 'back';
-
-/**
- * Avançar vira a folha para a esquerda (nível → estudo → jogo → resultado → revisão);
- * voltar traz a folha anterior de volta (para os níveis ou da revisão para o resultado).
- * Entre as abas, Caderno fica depois de Níveis.
- */
-export function pageTurn(from: Screen, to: Screen): PageTurn {
-  if (to.name === 'menu') {
-    return from.name === 'menu' && from.tab === 'levels' && to.tab === 'notebook'
-      ? 'forward'
-      : 'back';
-  }
-  if (to.name === 'finished' && (from.name === 'review' || from.name === 'quiz')) {
-    return 'back';
-  }
-  return 'forward';
-}
-
-const TOO_FEW_WORDS: WordsError = {
-  kind: 'invalid-response',
-  title: 'Poucas palavras para este nível',
-  message: 'A API devolveu menos palavras do que o nível precisa. Tente de novo.',
-};
-
+// Casca do app: cabeçalho, rodapé e o fluxo das telas
+// (níveis/caderno → estudo → jogo → resultado → revisão/quiz).
 @Component({
   selector: 'app-root',
-  imports: [LevelSelect, GameBoard, LevelSummary, StudyDeck, QuickQuiz, NotebookView],
+  imports: [
+    AppFooter,
+    AppHeader,
+    ErrorScreen,
+    GameBoard,
+    Home,
+    LevelSummary,
+    LoadingScreen,
+    QuickQuiz,
+    StudyDeck,
+  ],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   private readonly wordsApi = inject(WordsApi);
   private readonly random = inject(DECK_RANDOM);
+  private readonly sound = inject(GameSound);
+  private readonly notebook = inject(WordNotebook);
+  private readonly pageTurner = inject(PageTurn);
   protected readonly progress = inject(GameProgress);
-  protected readonly sound = inject(GameSound);
-  protected readonly theme = inject(ColorTheme);
-  protected readonly notebook = inject(WordNotebook);
-  private readonly document = inject(DOCUMENT);
-  private readonly appRef = inject(ApplicationRef);
 
   protected readonly screen = signal<Screen>({ name: 'menu', tab: 'levels' });
   protected readonly isSlow = signal(false);
-  protected readonly boardLayout = boardLayout;
 
   private readonly isLoading = computed(() => this.screen().name === 'loading');
+
   private request?: Subscription;
 
   constructor() {
@@ -122,7 +78,7 @@ export class App {
     inject(DestroyRef).onDestroy(() => this.request?.unsubscribe());
   }
 
-  /** Pede à API as palavras do nível (uma por par) e abre o estudo delas, antes do jogo. */
+  // Pede à API as palavras do nível (uma por par) e abre o estudo delas, antes do jogo.
   protected startLevel(level: Level): void {
     this.request?.unsubscribe();
     this.sound.preload();
@@ -134,7 +90,7 @@ export class App {
         answered = true;
         const words = pickWords(batch, level.pairs);
         if (!words) {
-          this.go({ name: 'error', level, error: TOO_FEW_WORDS });
+          this.go({ name: 'error', level, error: WORDS_ERRORS.tooFewWords });
           return;
         }
         this.notebook.add(words);
@@ -152,7 +108,7 @@ export class App {
     }
   }
 
-  /** Embaralha as cartas com as mesmas palavras que acabaram de ser estudadas. */
+  // Embaralha as cartas com as mesmas palavras que acabaram de ser estudadas.
   protected startGame(level: Level, words: readonly Word[]): void {
     this.go({ name: 'playing', level, words, deck: createDeck(words, this.random) });
   }
@@ -184,7 +140,7 @@ export class App {
   }
 
   protected nextLevel(level: Level): void {
-    const next = LEVELS.find((l) => l.number === level.number + 1);
+    const next = nextLevelOf(level);
     if (next) {
       this.startLevel(next);
     }
@@ -195,30 +151,7 @@ export class App {
     this.go({ name: 'menu', tab });
   }
 
-  /**
-   * Troca de tela virando a página do caderno (View Transitions API), quando o navegador tem.
-   * O lado da virada vai em `data-turn` no <html>, e `--pauta-y` põe a pauta do verso na altura
-   * das linhas da página rolada; o `tick()` desenha a tela nova dentro da transição (o app não usa
-   * zone.js).
-   */
   private go(next: Screen): void {
-    if (typeof this.document.startViewTransition !== 'function') {
-      this.screen.set(next);
-      return;
-    }
-    const root = this.document.documentElement;
-    root.dataset['turn'] = pageTurn(this.screen(), next);
-    const scrollY = this.document.defaultView?.scrollY ?? 0;
-    root.style.setProperty('--pauta-y', `${-(scrollY % RULE_HEIGHT_PX)}px`);
-    const transition = this.document.startViewTransition(() => {
-      this.screen.set(next);
-      this.appRef.tick();
-    });
-    // Se o navegador pular a animação (ex.: a tela girou no meio), a troca de tela já aconteceu.
-    transition.ready.catch(() => undefined);
-  }
-
-  protected skeletonCards(level: Level): number[] {
-    return Array.from({ length: level.pairs * 2 }, (_, i) => i);
+    this.pageTurner.turn(pageTurn(this.screen(), next), () => this.screen.set(next));
   }
 }

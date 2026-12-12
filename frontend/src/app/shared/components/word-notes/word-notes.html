@@ -1,0 +1,20 @@
+@if (word().translation; as translation) {
+  <p class="note font-bold text-ink" [class]="large() ? 'top-0.5 text-[2rem]' : 'text-[1.625rem]'">
+    <span class="mr-1.5 text-[0.8em] text-margin-500" aria-hidden="true">→</span>{{ translation }}
+  </p>
+}
+<!-- Cada anotação pula uma linha da pauta: mt-7 = 28px, a altura da linha. -->
+<p class="note mt-7 text-muted" [class]="noteSize()">
+  <span aria-hidden="true">= </span>{{ word().description }}
+</p>
+<p class="note mt-7 text-ink" [class]="noteSize()">
+  <span class="font-bold text-margin-700">ex.: </span>
+  <!-- prettier-ignore -->
+  <q lang="en" data-testid="example">@for (part of exampleParts(); track $index) {@if (part.match) {<mark class="highlight">{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}</q>
+  <app-speak-button
+    class="ml-0.5 align-top"
+    appearance="small-icon"
+    label="a frase"
+    [text]="word().useCase"
+  />
+</p>

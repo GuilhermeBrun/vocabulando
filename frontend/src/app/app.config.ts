@@ -1,8 +1,6 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-
-import { environment } from '../environments/environment';
-import { MockWordsApi } from './words/mock-words-api';
-import { WordsApi } from './words/words-api';
+import { environment } from '@env/environment';
+import { MockWordsApi, WordsApi } from '@shared/data-access';
 
 export const appConfig: ApplicationConfig = {
   providers: [

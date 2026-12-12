@@ -1,0 +1,16 @@
+@for (star of starSlots(); track star.slot) {
+  <svg
+    [class]="star.filled ? filledClass() : emptyClass()"
+    [style.animation-delay.ms]="star.delayMs"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path
+      [attr.d]="starPath"
+      fill="currentColor"
+      [class]="star.filled ? 'stroke-marker-800' : 'stroke-rule-strong'"
+      [attr.stroke-width]="large() ? 1.5 : 2"
+      stroke-linejoin="round"
+    />
+  </svg>
+}

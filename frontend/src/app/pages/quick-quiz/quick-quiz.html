@@ -1,0 +1,115 @@
+<section class="mx-auto max-w-xl" aria-labelledby="titulo-quiz">
+  <div class="flex items-center gap-3">
+    <button type="button" class="btn-icon" (click)="exit()">
+      <app-icon class="size-5" name="close" />
+      <span class="sr-only">Sair do quiz</span>
+    </button>
+    @if (question()) {
+      <p class="hand text-2xl leading-none text-ink" data-testid="posicao-pergunta">
+        pergunta {{ index() + 1 }} de {{ questions().length }}
+      </p>
+    }
+    <app-step-progress class="ml-auto w-28" [total]="questions().length" [done]="answeredCount()" />
+  </div>
+
+  <h1 id="titulo-quiz" class="mt-6 text-3xl font-black tracking-tight text-ink">
+    Quiz do nível {{ levelNumber() }}
+  </h1>
+
+  @if (question(); as q) {
+    @for (item of [q]; track index()) {
+      <div class="mt-8 motion-safe:animate-slide-in">
+        @if (q.kind === 'meaning') {
+          <p class="stat-label">Qual palavra em inglês significa</p>
+          <p class="mt-1 text-2xl font-black tracking-tight text-balance text-ink sm:text-3xl">
+            “{{ q.meaning }}”?
+          </p>
+        } @else {
+          <p class="stat-label">Complete a frase</p>
+          <!-- prettier-ignore -->
+          <p class="mt-2 text-xl leading-relaxed font-semibold text-ink" lang="en" data-testid="frase-lacuna">@for (part of q.sentence; track $index) {@if (part.match) {@if (answered()) {<mark class="rounded-sm bg-marker-400 px-1 font-extrabold text-ink">{{ part.text }}</mark>} @else {<span class="inline-block w-20 border-b-2 border-ink align-baseline"><span class="sr-only">lacuna</span></span>}} @else {<span>{{ part.text }}</span>}}</p>
+        }
+
+        <ul class="mt-5 space-y-1">
+          @for (option of options(); track option.text) {
+            <li>
+              <button
+                type="button"
+                class="pen-group flex min-h-11 items-center gap-3 py-1.5 pr-4 pl-1 text-left text-xl font-bold"
+                [class]="optionStyles[option.state]"
+                [attr.data-circled]="option.state === 'right' || null"
+                [disabled]="answered()"
+                [attr.data-option]="option.text"
+                (click)="choose(option.text)"
+              >
+                <span
+                  class="pen-mark hand w-6 text-center text-2xl leading-none text-pen-500 [--pen-inset:-0.4rem_-0.45rem]"
+                  aria-hidden="true"
+                  >{{ option.letter }})</span
+                >
+                <span
+                  lang="en"
+                  [class]="
+                    option.state === 'wrong'
+                      ? 'line-through decoration-margin-500 decoration-[3px]'
+                      : ''
+                  "
+                  >{{ option.text }}</span
+                >
+                @if (option.state === 'right') {
+                  <app-icon class="size-5" name="check" />
+                } @else if (option.state === 'wrong') {
+                  <app-icon class="size-5" name="close" />
+                }
+              </button>
+            </li>
+          }
+        </ul>
+
+        <div role="status" class="mt-5" data-testid="feedback-quiz">
+          @if (answeredRight() === true) {
+            <p class="hand text-3xl leading-none text-leaf-700">isso!</p>
+            <p class="mt-1 text-ink">
+              <strong lang="en">{{ q.answer.word }}</strong> = {{ answerMeaning() }}
+            </p>
+          } @else if (answeredRight() === false) {
+            <p class="hand text-3xl leading-none text-margin-700">quase!</p>
+            <p class="mt-1 text-ink">
+              A resposta é <strong lang="en">{{ q.answer.word }}</strong> ({{ answerMeaning() }}).
+            </p>
+          }
+        </div>
+
+        @if (answered()) {
+          <button #proxima type="button" class="btn-primary mt-5 -ml-2" (click)="next()">
+            {{ isLastQuestion() ? 'Ver resultado do quiz' : 'Próxima pergunta' }}
+            <span aria-hidden="true">→</span>
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <div class="mt-8 text-center motion-safe:animate-slide-in">
+      <p class="hand text-3xl text-pen-500">fim do quiz!</p>
+      <p class="mt-2 text-5xl font-black tracking-tight text-ink" data-testid="placar-quiz">
+        {{ score() }} de {{ questions().length }}
+      </p>
+      <p class="mt-1 font-bold text-muted">
+        {{ score() === 1 ? 'acerto' : 'acertos' }}
+      </p>
+      <p class="mx-auto mt-4 max-w-sm text-ink">
+        @if (allRight()) {
+          Acertou todas. Essas palavras já estão ficando suas!
+        } @else {
+          Revise as fichas das palavras que errou e tente de novo.
+        }
+      </p>
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+        <button type="button" class="btn-primary" (click)="exit()">
+          Voltar ao resultado <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="btn-secondary" (click)="restart()">Refazer o quiz</button>
+      </div>
+    </div>
+  }
+</section>

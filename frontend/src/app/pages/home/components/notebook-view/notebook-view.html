@@ -1,0 +1,64 @@
+<section aria-labelledby="titulo-caderno">
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+    <h2 id="titulo-caderno" class="text-2xl font-black tracking-tight text-ink">Seu caderno</h2>
+    @if (notebook.count()) {
+      <p class="hand text-2xl leading-none text-pen-500">{{ summary() }}</p>
+    }
+  </div>
+
+  @if (notebook.count() === 0) {
+    <div class="mt-8 text-center">
+      <img
+        src="ilustracoes/pilha-de-fichas.svg"
+        alt=""
+        width="160"
+        height="112"
+        class="mx-auto h-20 w-auto"
+      />
+      <p class="mt-4 text-xl font-black text-ink">Seu caderno ainda está vazio</p>
+      <p class="mx-auto mt-1 max-w-sm text-muted">
+        Cada palavra que você estudar antes de jogar fica guardada aqui para revisar depois.
+      </p>
+      <button type="button" class="btn-primary mt-5" (click)="chooseLevel()">
+        Escolher um nível <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  } @else {
+    <label for="busca-caderno" class="stat-label mt-6 block">Buscar palavra ou tradução</label>
+    <div class="relative mt-1">
+      <app-icon
+        class="pointer-events-none absolute top-1/2 left-1 size-5 -translate-y-1/2 text-muted"
+        name="search"
+      />
+      <input
+        id="busca-caderno"
+        type="search"
+        autocomplete="off"
+        class="w-full rounded-none border-0 border-b-2 border-ink bg-transparent py-2.5 pr-2 pl-9 text-lg text-ink placeholder:text-muted focus-visible:border-pen-500 focus-visible:outline-none focus-visible:[box-shadow:0_2px_0_var(--color-pen-500)]"
+        placeholder="ex.: curious, viagem"
+        [value]="query()"
+        (input)="search($event)"
+      />
+    </div>
+    <p class="sr-only" aria-live="polite">{{ resultsText() }}</p>
+
+    @if (results().length) {
+      <ul appOnLines class="mt-2 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+        @for (entry of results(); track entry.word.word) {
+          <li>
+            <app-word-card
+              class="h-full"
+              [word]="entry.word"
+              [mastered]="entry.mastered"
+              (toggleMastered)="toggleMastered(entry.word.word)"
+            />
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-6 text-muted" data-testid="busca-vazia">
+        Nenhuma palavra encontrada para “{{ query() }}”.
+      </p>
+    }
+  }
+</section>

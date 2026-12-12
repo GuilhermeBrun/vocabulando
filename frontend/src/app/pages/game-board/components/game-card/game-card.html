@@ -1,0 +1,75 @@
+<button
+  type="button"
+  class="relative block aspect-[3/4] w-full cursor-pointer rounded-md transition-[translate] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pen-500 enabled:hover:-translate-y-0.5 disabled:cursor-default data-[state=matched]:motion-safe:animate-pop data-[state=wrong]:motion-safe:animate-shake"
+  [attr.data-state]="status()"
+  [disabled]="status() === 'matched'"
+  [attr.aria-label]="label()"
+  [attr.data-card]="index()"
+  (click)="onFlip()"
+>
+  <span
+    class="relative block size-full transition-transform duration-500 ease-[cubic-bezier(0.3,1.25,0.5,1)] transform-3d motion-reduce:transition-none"
+    [class.rotate-y-180]="faceUp()"
+  >
+    <!-- Verso -->
+    <span
+      class="card-back absolute inset-0 grid place-items-center rounded-md backface-hidden"
+      aria-hidden="true"
+    >
+      <span class="absolute inset-1.5 rounded-sm border border-white/40"></span>
+      <span class="hand -rotate-6 text-4xl text-white @min-[10rem]:text-5xl">Aa</span>
+    </span>
+
+    <!-- Frente: ficha -->
+    <span
+      class="absolute inset-0 flex rotate-y-180 flex-col overflow-hidden rounded-md border-2 backface-hidden"
+      [class]="faceStyle().face"
+      aria-hidden="true"
+    >
+      @if (faceUp()) {
+        <span
+          class="flex h-7 shrink-0 items-center justify-between border-b-2 px-2.5"
+          [class]="faceStyle().header"
+        >
+          <span class="hand text-lg leading-none text-muted">
+            {{ isWord() ? 'inglês' : 'português' }}
+          </span>
+          @if (status() === 'matched') {
+            <app-icon class="size-4 text-leaf-600" name="check" />
+          } @else if (status() === 'wrong') {
+            <app-icon class="size-4 text-margin-500" name="close" />
+          }
+        </span>
+        <span
+          class="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 p-2 text-center @min-[10rem]:gap-2 @min-[10rem]:p-3"
+        >
+          @if (isWord() && (card().text | pictogram); as icon) {
+            <img [src]="icon" alt="" width="48" height="48" class="size-9 @min-[8.5rem]:size-11" />
+          }
+          <span
+            class="leading-tight break-words hyphens-auto"
+            [class]="textClass()"
+            [attr.lang]="isWord() ? 'en' : 'pt-BR'"
+          >
+            {{ card().text }}
+          </span>
+        </span>
+      }
+    </span>
+  </span>
+
+  <!-- Faíscas do par certo -->
+  @if (status() === 'matched') {
+    <span class="pointer-events-none absolute inset-0 motion-reduce:hidden" aria-hidden="true">
+      @for (spark of sparks; track $index) {
+        <span
+          class="absolute top-1/2 left-1/2 size-2.5 rounded-full opacity-0 motion-safe:animate-sparkle"
+          [class]="$even ? 'bg-marker-400' : 'bg-leaf-600'"
+          [style.--x]="spark.x + 'px'"
+          [style.--y]="spark.y + 'px'"
+          [style.animation-delay.ms]="150"
+        ></span>
+      }
+    </span>
+  }
+</button>

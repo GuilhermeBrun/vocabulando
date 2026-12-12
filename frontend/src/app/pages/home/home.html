@@ -1,0 +1,30 @@
+<div class="mx-auto max-w-3xl">
+  <h1 class="hand -rotate-2 text-5xl leading-none text-pen-500">Bora estudar!</h1>
+  <nav class="mt-6 flex gap-6 border-b-2 border-rule" aria-label="Seções">
+    @for (item of tabs; track item.id) {
+      @let active = item.id === tab();
+      <button
+        type="button"
+        class="pen-target -mb-0.5 border-b-4 pb-2 text-lg font-extrabold transition-colors [--pen-inset:-0.2rem_-0.7rem_0.1rem]"
+        [class]="
+          active ? 'border-marker-400 text-ink' : 'border-transparent text-muted hover:text-ink'
+        "
+        [attr.aria-current]="active ? 'page' : null"
+        (click)="selectTab(item.id)"
+      >
+        {{ item.label }}
+        @if (item.id === 'notebook') {
+          <span class="font-semibold text-muted">· {{ notebook.count() }}</span>
+        }
+      </button>
+    }
+  </nav>
+
+  @if (tab() === 'levels') {
+    <app-level-select (levelChosen)="startLevel($event)" />
+  } @else {
+    <div class="mt-8">
+      <app-notebook-view (showLevels)="selectTab('levels')" />
+    </div>
+  }
+</div>

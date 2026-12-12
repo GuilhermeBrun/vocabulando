@@ -3,131 +3,17 @@
   rolagem lateral, o viewport mudava e a virada de página era abortada.
 -->
 <div class="flex min-h-dvh flex-col overflow-x-clip">
-  <header>
-    <div class="mx-auto flex max-w-6xl items-center gap-3 py-3 pr-4 pl-7 sm:px-6">
-      <!--
-        O logo é o "V" do título, na cor e no peso do texto, dentro da volta vermelha (a mesma
-        marca do hover), seguido de "ocabulando". No flex, a base do SVG é a borda de baixo:
-        translate-y-2 desce o desenho para a ponta do V pousar na linha de base do texto, e -mt-2
-        tira do layout o espaço vazio que sobra em cima (o título fica centrado com o som).
-      -->
-      <p class="flex items-baseline text-xl leading-tight font-black tracking-tight text-ink">
-        <span class="sr-only">Vocabulando</span>
-        <svg
-          class="-mt-2 size-8 shrink-0 translate-y-2"
-          viewBox="0 0 40 40"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M11.6 11.4c2.4 5.8 4.7 11.6 7.6 17.6.3.6.9.6 1.2 0 2.6-6.2 5-12 8-17.9"
-            stroke="currentColor"
-            stroke-width="4.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M27.8 6.9C22.3 3.6 10.4 5 5.6 11.9 1 18.5 4.4 30.6 13.6 34.1c8.4 3.2 19.3-.1 22.1-8.4 2.4-7.2-1.5-15.9-9.9-18.4-4.2-1.2-8.3-.8-11.6.4"
-            stroke="var(--color-margin-500)"
-            stroke-width="2.4"
-            stroke-linecap="round"
-          />
-        </svg>
-        <span class="-ml-1" aria-hidden="true">ocabulando</span>
-      </p>
-      <button
-        type="button"
-        class="btn-icon ml-auto"
-        [attr.aria-pressed]="theme.dark()"
-        [title]="theme.dark() ? 'Tema escuro' : 'Tema claro'"
-        (click)="theme.toggle()"
-      >
-        @if (theme.dark()) {
-          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M7.455 2.004a.75.75 0 0 1 .26.77 7 7 0 0 0 9.958 7.967.75.75 0 0 1 1.067.853A8.5 8.5 0 1 1 6.647 1.921a.75.75 0 0 1 .808.083Z"
-            />
-          </svg>
-        } @else {
-          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path
-              d="M10 2a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 2ZM10 15a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 15ZM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM15.657 5.404a.75.75 0 1 0-1.06-1.06l-1.061 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM6.464 14.596a.75.75 0 1 0-1.06-1.06l-1.06 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM18 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 18 10ZM5 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 5 10ZM14.596 15.657a.75.75 0 0 0 1.06-1.06l-1.06-1.061a.75.75 0 1 0-1.06 1.06l1.06 1.06ZM5.404 6.464a.75.75 0 0 0 1.06-1.06l-1.06-1.06a.75.75 0 1 0-1.061 1.06l1.06 1.06Z"
-            />
-          </svg>
-        }
-        <span class="sr-only">Tema escuro</span>
-      </button>
-      <button
-        type="button"
-        class="btn-icon"
-        [attr.aria-pressed]="sound.enabled()"
-        [title]="sound.enabled() ? 'Som ligado' : 'Som desligado'"
-        (click)="sound.toggle()"
-      >
-        @if (sound.enabled()) {
-          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path
-              d="M10.5 3.75a.75.75 0 0 0-1.264-.546L5.203 7H2.667a.75.75 0 0 0-.7.48A6.985 6.985 0 0 0 1.5 10c0 .887.165 1.737.468 2.52.111.29.39.48.7.48h2.535l4.033 3.796a.75.75 0 0 0 1.264-.546V3.75ZM16.45 15.657a.75.75 0 0 1-1.06-1.06 6.5 6.5 0 0 0 0-9.193.75.75 0 1 1 1.06-1.061 8 8 0 0 1 0 11.314ZM14.329 13.536a.75.75 0 0 1-1.06-1.061 3.5 3.5 0 0 0 0-4.95.75.75 0 1 1 1.06-1.06 5 5 0 0 1 0 7.07Z"
-            />
-          </svg>
-        } @else {
-          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path
-              d="M10.047 3.062a.75.75 0 0 1 .453.688v12.5a.75.75 0 0 1-1.264.546L5.203 13H2.667a.75.75 0 0 1-.7-.48A6.985 6.985 0 0 1 1.5 10c0-.887.165-1.737.468-2.52a.75.75 0 0 1 .7-.48h2.535l4.033-3.796a.75.75 0 0 1 .811-.142ZM13.78 7.22a.75.75 0 1 0-1.06 1.06L14.44 10l-1.72 1.72a.75.75 0 0 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L16.56 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L15.5 8.94l-1.72-1.72Z"
-            />
-          </svg>
-        }
-        <span class="sr-only">Som</span>
-      </button>
-    </div>
-  </header>
+  <app-header />
 
   <main class="mx-auto w-full max-w-6xl flex-1 py-6 pr-4 pl-7 sm:px-6 sm:py-10">
     @let current = screen();
     @switch (current.name) {
       @case ('menu') {
-        <div class="mx-auto max-w-3xl">
-          <h1 class="hand -rotate-2 text-5xl leading-none text-pen-500">Bora estudar!</h1>
-          <nav class="mt-6 flex gap-6 border-b-2 border-rule" aria-label="Seções">
-            <button
-              type="button"
-              class="pen-target -mb-0.5 border-b-4 pb-2 text-lg font-extrabold transition-colors [--pen-inset:-0.2rem_-0.7rem_0.1rem]"
-              [class]="
-                current.tab === 'levels'
-                  ? 'border-marker-400 text-ink'
-                  : 'border-transparent text-muted hover:text-ink'
-              "
-              [attr.aria-current]="current.tab === 'levels' ? 'page' : null"
-              (click)="showMenu('levels')"
-            >
-              Níveis
-            </button>
-            <button
-              type="button"
-              class="pen-target -mb-0.5 border-b-4 pb-2 text-lg font-extrabold transition-colors [--pen-inset:-0.2rem_-0.7rem_0.1rem]"
-              [class]="
-                current.tab === 'notebook'
-                  ? 'border-marker-400 text-ink'
-                  : 'border-transparent text-muted hover:text-ink'
-              "
-              [attr.aria-current]="current.tab === 'notebook' ? 'page' : null"
-              (click)="showMenu('notebook')"
-            >
-              Caderno
-              <span class="font-semibold text-muted">· {{ notebook.count() }}</span>
-            </button>
-          </nav>
-
-          @if (current.tab === 'levels') {
-            <app-level-select (play)="startLevel($event)" />
-          } @else {
-            <div class="mt-8">
-              <app-notebook-view (showLevels)="showMenu('levels')" />
-            </div>
-          }
-        </div>
+        <app-home
+          [tab]="current.tab"
+          (tabChange)="showMenu($event)"
+          (levelChosen)="startLevel($event)"
+        />
       }
 
       @case ('study') {
@@ -137,7 +23,7 @@
           doneLabel="Começar o jogo"
           closeLabel="Sair do estudo"
           (done)="startGame(current.level, current.words)"
-          (close)="showMenu()"
+          (closed)="showMenu()"
         />
       }
 
@@ -148,7 +34,7 @@
           doneLabel="Voltar ao resultado"
           closeLabel="Sair da revisão"
           (done)="backToResult(current.from)"
-          (close)="backToResult(current.from)"
+          (closed)="backToResult(current.from)"
         />
       }
 
@@ -156,75 +42,21 @@
         <app-quick-quiz
           [words]="current.from.words"
           [levelNumber]="current.from.level.number"
-          (close)="backToResult(current.from)"
+          (closed)="backToResult(current.from)"
         />
       }
 
       @case ('loading') {
-        @let layout = boardLayout(current.level.pairs * 2);
-        <section
-          class="mx-auto"
-          [class]="layout.width"
-          aria-labelledby="titulo-carregando"
-          aria-busy="true"
-        >
-          <p class="stat-label">Nível {{ current.level.number }}</p>
-          <h1
-            id="titulo-carregando"
-            class="mt-0.5 text-3xl font-black tracking-tight text-ink sm:text-4xl"
-          >
-            Embaralhando as cartas…
-          </h1>
-          <p class="sr-only" role="status">Carregando as palavras.</p>
-          @if (isSlow()) {
-            <p
-              class="mt-4 border-l-4 border-marker-400 py-1 pl-3 font-semibold text-marker-800"
-              data-testid="slow-notice"
-            >
-              A primeira carga pode levar até 1 minuto.
-            </p>
-          }
-          <ul
-            class="mt-6 grid gap-3 sm:gap-5"
-            [class]="layout.columns"
-            aria-hidden="true"
-            data-testid="skeleton"
-          >
-            @for (item of skeletonCards(current.level); track item) {
-              <li
-                class="card-back aspect-[3/4] rounded-md opacity-50 motion-safe:animate-pulse"
-              ></li>
-            }
-          </ul>
-        </section>
+        <app-loading-screen [level]="current.level" [slow]="isSlow()" />
       }
 
       @case ('error') {
-        <div class="mx-auto max-w-xl pt-4 text-center" role="alert">
-          <span
-            class="mx-auto grid size-12 place-items-center rounded-full bg-margin-50 text-margin-500"
-            aria-hidden="true"
-          >
-            <svg class="size-7" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fill-rule="evenodd"
-                d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
-                clip-rule="evenodd"
-              />
-            </svg>
-          </span>
-          <p class="mt-4 stat-label">Nível {{ current.level.number }}</p>
-          <h1 class="mt-0.5 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-            {{ current.error.title }}
-          </h1>
-          <p class="mx-auto mt-2 max-w-prose text-muted">{{ current.error.message }}</p>
-          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
-            <button type="button" class="btn-primary" (click)="startLevel(current.level)">
-              Tentar de novo
-            </button>
-            <button type="button" class="btn-secondary" (click)="showMenu()">Ver níveis</button>
-          </div>
-        </div>
+        <app-error-screen
+          [level]="current.level"
+          [error]="current.error"
+          (retry)="startLevel(current.level)"
+          (menu)="showMenu()"
+        />
       }
 
       @case ('playing') {
@@ -254,13 +86,5 @@
     }
   </main>
 
-  <footer>
-    <p class="mx-auto max-w-6xl py-6 pr-4 pl-7 text-center text-sm text-muted sm:px-6">
-      FIAP 11AOJR · Pictogramas
-      <a class="underline hover:text-ink" href="https://openmoji.org" rel="noopener" target="_blank"
-        >OpenMoji</a
-      >
-      (CC BY-SA 4.0) · Sons Kenney (CC0)
-    </p>
-  </footer>
+  <app-footer />
 </div>

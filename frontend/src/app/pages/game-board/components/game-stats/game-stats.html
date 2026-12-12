@@ -1,0 +1,27 @@
+<button type="button" class="btn-icon size-12 self-center" (click)="onQuit()">
+  <app-icon class="size-6" name="close" />
+  <span class="sr-only">Sair do nível</span>
+</button>
+
+<dl class="flex min-w-0 flex-1 items-center gap-4 px-1 py-2 sm:gap-6">
+  <div class="min-w-0 flex-1">
+    <dt class="stat-label">Pares</dt>
+    <dd class="flex items-center gap-3">
+      <span class="stat-value">{{ matched() }}/{{ pairs() }}</span>
+      <span class="h-2.5 min-w-6 flex-1 overflow-hidden rounded-full bg-rule" aria-hidden="true">
+        <span
+          class="block h-full rounded-full bg-leaf-600 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+          [style.width.%]="progressPercent()"
+        ></span>
+      </span>
+    </dd>
+  </div>
+  <div>
+    <dt class="stat-label">Tempo</dt>
+    <dd class="stat-value" data-testid="tempo">{{ elapsedMs() | duration }}</dd>
+  </div>
+  <div>
+    <dt class="stat-label">Jogadas</dt>
+    <dd class="stat-value">{{ moves() }}</dd>
+  </div>
+</dl>

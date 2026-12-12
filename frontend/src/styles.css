@@ -929,4 +929,9 @@
   .stat-value {
     @apply text-xl font-extrabold text-ink tabular-nums;
   }
+
+  /* Pontilhado entre o nome e o recorde, como no sumário de um livro (só a partir do sm). */
+  .dotted-leader {
+    @apply hidden min-w-4 flex-1 -translate-y-1.5 border-b-2 border-dotted border-rule-strong sm:block;
+  }
 }

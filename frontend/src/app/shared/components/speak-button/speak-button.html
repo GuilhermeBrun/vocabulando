@@ -1,0 +1,14 @@
+@if (pronunciation.supported) {
+  <button type="button" [class]="styles().button" (click)="speak()">
+    <app-icon name="sound-on" [class]="styles().icon" />
+    @if (appearance() === 'text') {
+      Ouvir<span class="sr-only"
+        >&ngsp;<span lang="en">{{ text() }}</span></span
+      >
+    } @else {
+      <span class="sr-only"
+        >Ouvir <span [attr.lang]="label() ? null : 'en'">{{ label() ?? text() }}</span></span
+      >
+    }
+  </button>
+}

@@ -1,0 +1,127 @@
+<section class="mx-auto max-w-md" aria-labelledby="titulo-estudo">
+  <div class="flex items-center gap-3">
+    <button type="button" class="btn-icon" (click)="exit()">
+      <app-icon class="size-5" name="close" />
+      <span class="sr-only">{{ closeLabel() }}</span>
+    </button>
+    <p class="hand text-2xl leading-none text-ink" aria-live="polite" data-testid="posicao-ficha">
+      palavra {{ index() + 1 }} de {{ words().length }}
+    </p>
+    <app-step-progress class="ml-auto w-24" [total]="words().length" [done]="index() + 1" />
+  </div>
+
+  <h1 id="titulo-estudo" class="mt-6 text-3xl font-black tracking-tight text-balance text-ink">
+    {{ heading() }}
+  </h1>
+
+  <!--
+    Monte de fichas: as próximas ficam embaixo, só com a borda aparecendo. A ficha atual é recriada
+    a cada palavra (o @for acompanha a posição dela) para animar a chegada e a saída.
+  -->
+  <div class="relative mt-6 h-[25rem] perspective-distant sm:h-[22rem]">
+    @for (n of pile(); track n) {
+      <div
+        class="panel absolute inset-0 transition-[translate,rotate] duration-[420ms] ease-out motion-reduce:transition-none"
+        [class]="$index === 0 ? 'ficha-monte-1' : 'ficha-monte-2'"
+        aria-hidden="true"
+      ></div>
+    }
+    @for (card of onTable(); track card.position) {
+      @let word = card.word;
+      <div
+        class="ficha-na-mesa absolute inset-0"
+        (animate.enter)="cardEnter($event)"
+        (animate.leave)="cardLeave($event)"
+      >
+        <!-- Atalho do mouse e do toque; no teclado, quem vira a ficha é o botão "Virar a ficha". -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+        <div
+          class="relative size-full cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.3,1.2,0.5,1)] transform-3d motion-reduce:transition-none"
+          [class.rotate-y-180]="flipped()"
+          (click)="flipFromCard($event)"
+        >
+          <!-- Frente: palavra em inglês -->
+          <div
+            class="panel absolute inset-0 flex flex-col backface-hidden"
+            data-face="front"
+            [attr.aria-hidden]="flipped()"
+            [attr.inert]="flipped() ? '' : null"
+          >
+            <span class="tape [--tape:var(--color-tape-blue)]" aria-hidden="true"></span>
+            <div
+              class="flex h-12 shrink-0 items-end justify-between rounded-t-panel border-b-2 border-margin-500 bg-card px-5 pb-1"
+            >
+              <span class="hand text-xl text-muted">inglês</span>
+              <span class="text-sm font-bold text-muted tabular-nums" aria-hidden="true">
+                {{ card.label }}
+              </span>
+            </div>
+            <div
+              class="flex flex-1 flex-col items-center justify-center gap-3 px-6 pb-12 text-center"
+            >
+              @if (word.word | pictogram; as icon) {
+                <img [src]="icon" alt="" width="112" height="112" class="size-24 sm:size-28" />
+              }
+              <h2
+                class="text-4xl font-black tracking-tight break-words text-pen-600 sm:text-5xl"
+                lang="en"
+              >
+                {{ word.word }}
+              </h2>
+              <app-speak-button appearance="text" [text]="word.word" />
+            </div>
+            <p
+              class="hand absolute inset-x-0 bottom-3 text-center text-xl text-margin-700"
+              aria-hidden="true"
+            >
+              toque pra virar ↻
+            </p>
+          </div>
+
+          <!-- Verso: o que se anotou sobre a palavra (tradução, significado e exemplo) -->
+          <div
+            class="panel absolute inset-0 flex rotate-y-180 flex-col backface-hidden"
+            data-face="back"
+            [attr.aria-hidden]="!flipped()"
+            [attr.inert]="flipped() ? null : ''"
+          >
+            <span class="tape [--tape:var(--color-tape-blue)]" aria-hidden="true"></span>
+            <div
+              class="flex h-12 shrink-0 items-end justify-between gap-3 border-b-2 border-margin-500 px-5 pb-1"
+            >
+              <span class="hand text-xl text-muted">português</span>
+              <span class="hand truncate pr-1 text-2xl leading-none text-pen-600" lang="en">{{
+                word.word
+              }}</span>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto px-6 pt-7 pb-7">
+              <app-word-notes [word]="word" [large]="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="mt-6 flex items-center justify-between gap-3">
+    <button type="button" class="btn-icon size-12" [disabled]="isFirst()" (click)="previous()">
+      <app-icon class="size-5" name="arrow-left" />
+      <span class="sr-only">Ficha anterior</span>
+    </button>
+    <!-- Na tela, o aviso da ficha basta; o botão aparece só no foco do teclado (a ficha não recebe foco). -->
+    <button type="button" class="btn-secondary not-focus-visible:sr-only" (click)="flip()">
+      <app-icon class="size-5" name="flip" />
+      {{ flipped() ? 'Ver a palavra' : 'Virar a ficha' }}
+    </button>
+    <button type="button" class="btn-icon size-12" [disabled]="isLast()" (click)="next()">
+      <app-icon class="size-5" name="arrow-right" />
+      <span class="sr-only">Próxima ficha</span>
+    </button>
+  </div>
+
+  <div class="mt-5 text-center">
+    <button type="button" class="btn-primary" (click)="finish()">
+      {{ doneLabel() }} <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</section>

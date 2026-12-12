@@ -1,0 +1,52 @@
+<section class="mx-auto" [class]="layout().width" aria-labelledby="titulo-jogo">
+  <app-game-stats
+    [matched]="state().matchedPairs.length"
+    [pairs]="level().pairs"
+    [elapsedMs]="elapsed()"
+    [moves]="state().moves"
+    (quit)="leave()"
+  />
+
+  <div class="relative mt-6">
+    <!-- Aviso de sequência (o @for recria o elemento a cada aviso, para a animação recomeçar) -->
+    @if (streakNotice(); as notice) {
+      @for (n of [notice]; track n.id) {
+        <p
+          class="hand pointer-events-none absolute top-0 right-0 z-10 rotate-3 bg-marker-100 px-3 pt-1 pb-1.5 text-2xl leading-none text-ink shadow-[0_4px_12px_rgb(29_43_79/0.18)] motion-safe:animate-toast"
+          aria-hidden="true"
+        >
+          sequência ×{{ n.count }}
+        </p>
+      }
+    }
+    <p class="stat-label">Nível {{ level().number }} de {{ totalLevels }}</p>
+    <h1 id="titulo-jogo" class="mt-0.5 text-2xl font-black tracking-tight text-ink sm:text-3xl">
+      Encontre os {{ level().pairs }} pares
+    </h1>
+    @if (bestMs(); as best) {
+      <p class="mt-1 text-sm text-muted sm:text-base">
+        Recorde:
+        <span class="font-extrabold text-ink tabular-nums">{{ best | duration }}</span>
+      </p>
+    }
+  </div>
+
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+  <!-- Tabuleiro -->
+  <ul class="mt-5 grid gap-3 sm:gap-4" [class]="layout().columns">
+    @for (item of cards(); track item.card.id; let i = $index) {
+      <li
+        class="@container perspective-midrange motion-safe:animate-deal"
+        [style.animation-delay.ms]="i * 45"
+      >
+        <app-game-card
+          [card]="item.card"
+          [status]="item.status"
+          [index]="i"
+          (flip)="flip(item.card)"
+        />
+      </li>
+    }
+  </ul>
+</section>

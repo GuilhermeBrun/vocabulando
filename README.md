@@ -39,14 +39,14 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 - **Caderno de palavras:** a aba **Caderno**, na tela inicial, guarda todas as palavras já estudadas, com busca por palavra ou tradução (sem diferenciar acentos), pronúncia e o botão **Marcar como dominada**. O caderno fica salvo no navegador (`localStorage`, chave `vocabulando:caderno:v1`).
 - **Visual:** o tema é um caderno escolar, com folha pautada e margem vermelha. O conteúdo é escrito direto na folha, como num livro: sem cards nem botões com borda (só as cartas do jogo e a ficha de estudo são papel solto). Ao passar o mouse, tocar ou focar pelo teclado, uma caneta circula o item (vermelha no mouse e no toque, azul no foco). Letra de mão (fonte Caveat) nas anotações e na ação principal.
 - **Tema escuro:** o botão de lua, no topo ao lado do som, troca o caderno claro pelo "caderno à noite": folha azul-escura, tinta clara, caneta azul-clara e marca-texto dourado, com contraste conferido (WCAG AA). Na primeira visita segue o modo do sistema; depois vale a escolha, salva no navegador (`localStorage`, chave `vocabulando:tema:v1`). Um script no `index.html` aplica o tema antes de a página aparecer, para não piscar claro.
-- **Anotações de revisão:** no resultado, no caderno e no verso da ficha, cada palavra aparece como anotação à mão num caderno de revisão: a palavra sublinhada, "→ tradução", "= significado" e "ex.:" com a palavra no marca-texto. As anotações ficam pousadas nas linhas da folha (a diretiva [`on-lines.ts`](./frontend/src/app/on-lines.ts) alinha a lista à pauta).
+- **Anotações de revisão:** no resultado, no caderno e no verso da ficha, cada palavra aparece como anotação à mão num caderno de revisão: a palavra sublinhada, "→ tradução", "= significado" e "ex.:" com a palavra no marca-texto. As anotações ficam pousadas nas linhas da folha (a diretiva [`on-lines.ts`](./frontend/src/app/shared/directives/on-lines/on-lines.ts) alinha a lista à pauta).
 - **Som:** efeitos ao virar carta, acertar, errar, terminar o nível, bater recorde e liberar nível. O som do resultado toca depois que a carta vira, para não entregar a resposta. O botão no topo liga e desliga, e a escolha fica salva.
 - **Pronúncia:** ao virar a carta em inglês no jogo, o navegador fala a palavra (só com o som ligado). Nas fichas de estudo, a palavra só é falada no botão de ouvir. Nas fichas, no resultado e no caderno, os botões de ouvir falam a palavra e a frase de exemplo. Usa a voz do sistema (Web Speech API), então a voz muda de aparelho para aparelho; sem suporte, os botões não aparecem.
-- **Animações:** cartas distribuídas uma a uma, virada 3D, brilho no par certo, troca de tela como uma folha de caderno virando, com o verso aparecendo na dobra (View Transitions API, onde houver; avança para a esquerda e volta para a direita, conforme `pageTurn` em `app.ts`) e o nível liberado crescendo na lista. Com "reduzir movimento" ligado no sistema, as animações saem e o tempo aparece direto.
+- **Animações:** cartas distribuídas uma a uma, virada 3D, brilho no par certo, troca de tela como uma folha de caderno virando, com o verso aparecendo na dobra (View Transitions API, onde houver; avança para a esquerda e volta para a direita, conforme `pageTurn` em [`app.utils.ts`](./frontend/src/app/app.utils.ts)) e o nível liberado crescendo na lista. Com "reduzir movimento" ligado no sistema, as animações saem e o tempo aparece direto.
 - **Imagens:** pictogramas do OpenMoji nas cartas em inglês e nos cards do resultado, e duas ilustrações em SVG feitas para o tema (caixa e pilha de fichas).
 - **Carregando e erros (só com a API ligada):** enquanto carrega, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a primeira carga pode levar até 1 minuto (a API gratuita pode estar acordando). Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
 - **Acessibilidade:** dá para jogar pelo teclado, e cada carta tem um nome acessível que diz o estado dela.
-- **Dados:** o banco local tem 30 palavras ([`mock-words.ts`](./frontend/src/app/words/mock-words.ts)) no mesmo formato da API do grupo (ver [`backend/mock/ask.json`](./backend/mock/ask.json)). Para usar a API, veja [Ligar a API do grupo](#ligar-a-api-do-grupo).
+- **Dados:** o banco local tem 30 palavras ([`mock-words.constants.ts`](./frontend/src/app/shared/data-access/words/mock-words.constants.ts)) no mesmo formato da API do grupo (ver [`backend/mock/ask.json`](./backend/mock/ask.json)). Para usar a API, veja [Ligar a API do grupo](#ligar-a-api-do-grupo).
 
 ## Stack
 
@@ -56,53 +56,51 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 | Estilo | Tailwind CSS 4, fontes Nunito e Caveat (Google Fonts) |
 | Dados | Mock local hoje; API do grupo (`GET /ask`) quando `useMock` for `false` |
 | Testes | Vitest pelo `ng test`, com `HttpTestingController` |
-| Formatação | Prettier |
+| Qualidade | ESLint com as regras de Angular, TypeScript e JSDoc e as do SonarJS (as mesmas do SonarQube), Prettier |
 | Linguagem | TypeScript 6, em modo estrito |
 
 ## Estrutura
 
+Organizado em camadas: `core` (o que é do app inteiro), `shared` (o que mais de uma tela usa) e `pages` (uma pasta por tela, com `components/` para as partes exclusivas dela). Cada pasta tem um `index.ts` como fronteira pública, e os imports entre camadas usam os aliases `@core/*`, `@shared/*`, `@pages/*` e `@env/*`. Tipos, constantes e funções auxiliares ficam em arquivos próprios (`*.types.ts`, `*.constants.ts`, `*.utils.ts`), ao lado de quem os usa.
+
 ```text
 tf-front-fiap/
-├── frontend/                     # App Angular
+├── frontend/                       # App Angular
 │   ├── public/
 │   │   ├── favicon.svg
-│   │   ├── sons/                 # Efeitos sonoros (Kenney, CC0)
-│   │   ├── pictogramas/          # Pictogramas das palavras (OpenMoji, CC BY-SA 4.0)
-│   │   └── ilustracoes/          # Ilustrações SVG do tema
+│   │   ├── sons/                   # Efeitos sonoros (Kenney, CC0)
+│   │   ├── pictogramas/            # Pictogramas das palavras (OpenMoji, CC BY-SA 4.0)
+│   │   └── ilustracoes/            # Ilustrações SVG do tema
+│   ├── eslint.config.mjs           # Regras do ESLint + SonarJS
 │   └── src/
 │       ├── environments/environment.ts   # useMock, URL da API e timeout
-│       ├── app/app.*                     # Fluxo das telas: níveis/caderno → estudo → jogo → resumo → revisão/quiz
-│       ├── app/on-lines.ts               # Alinha um bloco às linhas da pauta da página
-│       ├── app/audio/
-│       │   ├── game-sound.ts             # Efeitos sonoros (Web Audio API) e botão de som
-│       │   └── pronunciation.ts          # Pronúncia em inglês (Web Speech API)
-│       ├── app/game/
-│       │   ├── levels.ts                 # Níveis (pares por nível) e colunas da grade
-│       │   ├── memory-deck.ts            # Regras do jogo: baralho, par, fim, erros de memória, estrelas
-│       │   ├── game-progress.ts          # Recordes e níveis liberados (localStorage)
-│       │   ├── level-select.*            # Tela de níveis
-│       │   ├── game-board.*              # Tabuleiro, cronômetro e jogadas
-│       │   └── level-summary.*           # Resultado do nível e palavras jogadas
-│       ├── app/theme/
-│       │   └── color-theme.ts            # Tema claro ou escuro (segue o sistema até a pessoa escolher)
-│       ├── app/study/
-│       │   ├── study-deck.*              # Fichas de estudo (antes do jogo e na revisão)
-│       │   ├── quiz.ts                   # Monta as perguntas do quiz e confere a resposta
-│       │   ├── quick-quiz.*              # Tela do quiz rápido
-│       │   └── notebook-view.*           # Aba Caderno: busca e palavras dominadas
-│       └── app/words/
-│           ├── mock-words.ts             # Banco local de palavras (mock)
-│           ├── mock-words-api.ts         # Sorteia N palavras do banco, sem rede
-│           ├── words-api.ts              # GET /ask (API do grupo)
-│           ├── parse-words-response.ts   # Valida a resposta da API
-│           ├── describe-words-error.ts   # Traduz erros HTTP para a tela
-│           ├── highlight-word.ts         # Destaca a palavra na frase de exemplo
-│           ├── word-icons.ts             # Pictograma de cada palavra do banco local
-│           ├── word-notebook.ts          # Caderno de palavras estudadas (localStorage)
-│           ├── word-notes.*              # Anotação à mão de uma palavra (tradução, significado, exemplo)
-│           └── word-card.*               # Card de uma palavra (resumo do nível e caderno)
-└── backend/                      # API do grupo: feita por outra pessoa
-    └── mock/ask.json             # Mock da resposta de GET /ask, molde para o back
+│       └── app/
+│           ├── app.*                     # Casca e fluxo das telas: níveis/caderno → estudo → jogo → resultado → revisão/quiz
+│           ├── core/
+│           │   ├── layout/               # Cabeçalho (logo, tema, som) e rodapé
+│           │   ├── page-turn/            # Troca de tela virando a folha (View Transitions API)
+│           │   └── theme/                # Tema claro ou escuro (segue o sistema até a pessoa escolher)
+│           ├── shared/
+│           │   ├── audio/                # Efeitos sonoros (Web Audio API) e pronúncia (Web Speech API)
+│           │   ├── components/           # icon, speak-button, star-rating, step-progress, word-card, word-notes
+│           │   ├── data-access/
+│           │   │   ├── words/            # GET /ask, mock local, validação da resposta e mensagens de erro
+│           │   │   ├── progress/         # Recordes e níveis liberados (localStorage)
+│           │   │   └── notebook/         # Caderno de palavras estudadas (localStorage)
+│           │   ├── directives/on-lines/  # Alinha um bloco às linhas da pauta da página
+│           │   ├── game/                 # Regras: níveis, baralho, par, erros de memória, estrelas
+│           │   ├── pipes/                # duration (m:ss,d) e pictogram
+│           │   └── utils/                # duration, random, storage e text (busca sem acento, destaque)
+│           └── pages/
+│               ├── home/                 # Níveis e Caderno (abas), com level-select e notebook-view
+│               ├── study-deck/           # Fichas de estudo (antes do jogo e na revisão)
+│               ├── loading-screen/       # Esqueleto do tabuleiro enquanto a API responde
+│               ├── error-screen/         # Erro ao buscar as palavras
+│               ├── game-board/           # Tabuleiro, com game-card (carta) e game-stats (pares, tempo, jogadas)
+│               ├── level-summary/        # Resultado do nível, com confetti
+│               └── quick-quiz/           # Quiz rápido
+└── backend/                        # API do grupo: feita por outra pessoa
+    └── mock/ask.json               # Mock da resposta de GET /ask, molde para o back
 ```
 
 ## Como executar
@@ -120,7 +118,9 @@ Outros comandos, todos dentro de `frontend/`:
 ```bash
 npm run build          # build de produção em dist/vocabulando/browser
 npm run test:ci        # testes unitários uma vez (npm test fica em modo watch)
-npm run format:check   # confere a formatação
+npm run test:coverage  # testes com relatório de cobertura em coverage/
+npm run lint           # ESLint com as regras do projeto e do SonarJS
+npm run format:check   # confere a formatação (npm run format corrige)
 ```
 
 ### Ligar a API do grupo
