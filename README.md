@@ -6,14 +6,17 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 
 ## Integrantes
 
-- _(preencher nome e RM de cada integrante)_
+| Nome | RM |
+| --- | --- |
+| Guilherme Brun Moraes | 374592 |
+| Vinicius Ribeiro Neri | 375190 |
 
 ## Links
 
 | O quê | URL |
 | --- | --- |
 | Repositório público | https://github.com/GuilhermeBrun/vocabulando |
-| Front publicado | _(preencher após o deploy)_ |
+| Front publicado | https://vocabulando.vercel.app |
 | API do grupo | _(preencher após o deploy do back)_ |
 
 ## Como funciona o jogo
