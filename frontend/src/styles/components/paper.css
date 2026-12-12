@@ -1,0 +1,26 @@
+@layer components {
+  /* Verso das cartas: ficha azul quadriculada. */
+  .card-back {
+    background-color: var(--color-pen-500);
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.13) 1px, transparent 1px);
+    background-size: 14px 14px;
+    box-shadow: 0 3px 0 var(--color-pen-700);
+  }
+
+  /* O verso das cartas continua no azul do tema claro (a caneta clara do escuro desbotaria). */
+  html[data-theme='dark'] .card-back {
+    background-color: #2f5bd3;
+    box-shadow: 0 3px 0 #1c3a8c;
+  }
+
+  /*
+   * No escuro, os pictogramas (contorno preto) ganham uma borda clara de adesivo para não sumirem
+   * no papel escuro.
+   */
+  html[data-theme='dark'] img[src^='pictogramas/'] {
+    filter: drop-shadow(0 0 0.6px #f4f1e8) drop-shadow(0 0 0.6px #f4f1e8)
+      drop-shadow(0 0 0.6px #f4f1e8);
+  }
+}

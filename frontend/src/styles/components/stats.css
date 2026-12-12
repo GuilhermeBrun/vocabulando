@@ -1,0 +1,10 @@
+@layer components {
+  /* Rótulo e valor: um só estilo de estatística em todas as telas. */
+  .stat-label {
+    @apply text-sm font-bold text-muted;
+  }
+
+  .stat-value {
+    @apply text-xl font-extrabold text-ink tabular-nums;
+  }
+}

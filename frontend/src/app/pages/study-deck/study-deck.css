@@ -1,0 +1,116 @@
+@reference '../../../styles.css';
+
+@layer components {
+  /* Papel solto sobre o caderno: só a ficha de estudo. */
+  .panel {
+    @apply rounded-panel bg-card;
+    box-shadow:
+      0 1px 0 rgb(29 43 79 / 0.06),
+      0 8px 20px rgb(29 43 79 / 0.1);
+  }
+
+  :host-context(html[data-theme='dark']) .panel {
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.35),
+      0 10px 24px rgb(0 0 0 / 0.4);
+  }
+
+  /* Fita adesiva no alto de uma ficha. Decorativa: sempre com aria-hidden. */
+  .tape {
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.35rem;
+    translate: -50% 0;
+    rotate: -3deg;
+    background-color: var(--tape, var(--color-tape-yellow));
+    pointer-events: none;
+  }
+
+  /*
+   * Monte de fichas de estudo: as próximas ficam embaixo da atual, um pouco tortas,
+   * e passam como cartões de verdade. A ficha que sobe do monte parte da posição da primeira.
+   */
+  .ficha-monte-1 {
+    translate: 0 0.5rem;
+    rotate: 1.2deg;
+  }
+
+  .ficha-monte-2 {
+    translate: 0 0.875rem;
+    rotate: -1.5deg;
+  }
+
+  /* A ficha atual fica sobre o monte; a que sai para a esquerda passa por cima da próxima, e a
+     que desce para o monte fica embaixo da que volta. */
+  .ficha-na-mesa {
+    z-index: 10;
+  }
+
+  .ficha-na-mesa.ficha-sai {
+    z-index: 20;
+  }
+
+  .ficha-na-mesa.ficha-desce {
+    z-index: 5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Avançando: a ficha de cima é puxada para a esquerda e sai da mesa… */
+    .ficha-sai {
+      animation: ficha-sai 440ms cubic-bezier(0.45, 0, 0.75, 0.45) both;
+    }
+
+    /* …e a próxima sobe do monte. */
+    .ficha-sobe {
+      animation: ficha-sobe 440ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+
+    /* Voltando: a anterior volta da esquerda por cima… */
+    .ficha-volta {
+      animation: ficha-volta 440ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+    }
+
+    /* …e a atual desce para o monte. */
+    .ficha-desce {
+      animation: ficha-desce 440ms cubic-bezier(0.3, 0, 0.3, 1) both;
+    }
+  }
+
+  @keyframes ficha-sai {
+    65% {
+      opacity: 1;
+    }
+    to {
+      translate: -115% -0.75rem;
+      rotate: -10deg;
+      opacity: 0;
+    }
+  }
+
+  @keyframes ficha-sobe {
+    from {
+      translate: 0 0.5rem;
+      rotate: 1.2deg;
+    }
+  }
+
+  @keyframes ficha-volta {
+    from {
+      translate: -115% -0.75rem;
+      rotate: -10deg;
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ficha-desce {
+    to {
+      translate: 0 0.5rem;
+      rotate: 1.2deg;
+    }
+  }
+}

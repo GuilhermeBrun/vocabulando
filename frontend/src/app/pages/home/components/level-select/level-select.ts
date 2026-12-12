@@ -20,6 +20,7 @@ import { levelStatus } from './level-select.utils';
   selector: 'app-level-select',
   imports: [DurationPipe, Icon, StarRating],
   templateUrl: './level-select.html',
+  styleUrl: './level-select.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LevelSelect {

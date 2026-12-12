@@ -1,0 +1,7 @@
+@layer components {
+  /* Pauta dentro da frente das cartas do jogo da memória. */
+  .ruled {
+    background-image: linear-gradient(transparent 27px, var(--color-pen-100) 27px);
+    background-size: 100% 28px;
+  }
+}

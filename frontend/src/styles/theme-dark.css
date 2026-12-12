@@ -1,0 +1,43 @@
+/*
+ * Tema escuro ("caderno à noite"): html[data-theme='dark'] troca só os tokens de cor. Quem escolhe
+ * é o ColorTheme, e o index.html aplica a escolha antes da página aparecer.
+ */
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  /*
+   * Caderno à noite: folha azul-escura com pauta discreta, tinta clara, caneta azul-clara,
+   * marca-texto dourado (escuro o bastante para a letra clara por cima) e caneta vermelha clara.
+   */
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --color-paper: #161b26;
+    --color-card: #1f2635;
+    --color-line: #232c40;
+    --color-margin-line: #5c2a33;
+    --color-tape-yellow: rgb(255 207 58 / 0.45);
+    --color-tape-blue: rgb(120 190 255 / 0.4);
+    --color-tape-green: rgb(120 205 150 / 0.4);
+    --color-tape-pink: rgb(255 150 160 / 0.4);
+    --color-ink: #e6eaf3;
+    --color-muted: #a2abbf;
+    --color-rule: #2b3346;
+    --color-rule-strong: #4b556c;
+    --color-pen-50: #1b2440;
+    --color-pen-100: #283352;
+    --color-pen-500: #8aa6ff;
+    --color-pen-600: #9fb6ff;
+    --color-pen-700: #bccbff;
+    --color-margin-50: #3a1e25;
+    --color-margin-500: #ff7a7a;
+    --color-margin-700: #ff9b9b;
+    --color-marker-100: #3b3218;
+    --color-marker-400: #9a7410;
+    --color-marker-800: #f0cb5a;
+    --color-leaf-50: #15301f;
+    --color-leaf-600: #52c785;
+    --color-leaf-700: #74d6a0;
+  }
+}

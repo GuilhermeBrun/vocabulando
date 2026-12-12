@@ -25,6 +25,7 @@ import { isDeckKey, playOnce } from './study-deck.utils';
   selector: 'app-study-deck',
   imports: [Icon, PictogramPipe, SpeakButton, StepProgress, WordNotes],
   templateUrl: './study-deck.html',
+  styleUrl: './study-deck.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onKey($event)' },
 })

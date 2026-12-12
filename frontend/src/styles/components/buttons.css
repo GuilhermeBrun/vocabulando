@@ -1,0 +1,124 @@
+/* Quanto do círculo de caneta já foi desenhado (animado no hover e no foco). */
+@property --draw {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+  /* Ação principal: letra de mão com um risco de marca-texto. */
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 px-2 font-hand text-[1.75rem] leading-none font-bold text-ink active:translate-y-px;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: 0.25rem;
+    bottom: 0.7rem;
+    left: 0.25rem;
+    height: 0.42em;
+    border-radius: 2px;
+    background-color: var(--color-marker-400);
+    rotate: -1deg;
+    pointer-events: none;
+  }
+
+  /* Ação secundária: só o texto em negrito; o círculo de caneta aparece no hover, toque e foco. */
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 px-1 text-base font-extrabold text-ink active:translate-y-px disabled:cursor-default;
+  }
+
+  /* Ação só com ícone (sempre com nome acessível no aria-label ou em texto sr-only). */
+  .btn-icon {
+    @apply inline-grid size-11 shrink-0 place-items-center rounded-full text-ink active:translate-y-px disabled:cursor-not-allowed disabled:opacity-35;
+    --pen-inset: 0.05rem;
+  }
+
+  /*
+   * Círculo de caneta: toda ação ganha um traço à mão em volta, desenhado no hover, no toque e no
+   * foco do teclado (azul, para o foco nunca sumir). [data-circled] deixa o círculo sempre visível
+   * (o nível atual, a resposta certa do quiz). Use .pen-target em ações com layout próprio.
+   * Para circular só um pedaço da ação (a letra da alternativa do quiz), o botão leva .pen-group
+   * e o pedaço leva .pen-mark: o botão continua sendo o alvo, e o traço vai em volta do pedaço.
+   */
+  .btn-primary,
+  .btn-secondary,
+  .btn-icon,
+  .pen-target,
+  .pen-group,
+  .pen-mark {
+    position: relative;
+    isolation: isolate;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-primary::after,
+  .btn-secondary::after,
+  .btn-icon::after,
+  .pen-target::after,
+  .pen-mark::after {
+    content: '';
+    position: absolute;
+    inset: var(--pen-inset, -0.3rem -0.65rem);
+    border: 2.5px solid var(--pen-color, var(--color-margin-500));
+    /*
+     * Sempre a mesma volta oval, meio torta, como quem circula à mão: não acompanha o formato do
+     * conteúdo e pode passar um pouco por cima dele.
+     */
+    border-radius: 52% 46% 55% 47% / 55% 50% 52% 48%;
+    rotate: -1.2deg;
+    pointer-events: none;
+    mask: conic-gradient(from 200deg, #000 var(--draw), transparent 0);
+    transition: --draw 380ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover::after,
+    .btn-secondary:hover:not(:disabled)::after,
+    .btn-icon:hover:not(:disabled)::after,
+    .pen-target:hover:not(:disabled)::after,
+    .pen-group:hover:not(:disabled) .pen-mark::after {
+      --draw: 361deg;
+    }
+  }
+
+  .btn-primary:active::after,
+  .btn-secondary:active:not(:disabled)::after,
+  .btn-icon:active:not(:disabled)::after,
+  .pen-target:active:not(:disabled)::after,
+  .pen-group:active:not(:disabled) .pen-mark::after,
+  [data-circled]::after,
+  [data-circled] .pen-mark::after {
+    --draw: 361deg;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-icon:focus-visible,
+  .pen-target:focus-visible,
+  .pen-group:focus-visible {
+    outline: none;
+  }
+
+  .btn-primary:focus-visible::after,
+  .btn-secondary:focus-visible::after,
+  .btn-icon:focus-visible::after,
+  .pen-target:focus-visible::after,
+  .pen-group:focus-visible .pen-mark::after {
+    --draw: 361deg;
+    border-color: var(--color-pen-500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary::after,
+    .btn-secondary::after,
+    .btn-icon::after,
+    .pen-target::after,
+    .pen-mark::after {
+      transition: none;
+    }
+  }
+}

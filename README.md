@@ -61,7 +61,7 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 
 ## Estrutura
 
-Organizado em camadas: `core` (o que é do app inteiro), `shared` (o que mais de uma tela usa) e `pages` (uma pasta por tela, com `components/` para as partes exclusivas dela). Cada pasta tem um `index.ts` como fronteira pública, e os imports entre camadas usam os aliases `@core/*`, `@shared/*`, `@pages/*` e `@env/*`. Tipos, constantes e funções auxiliares ficam em arquivos próprios (`*.types.ts`, `*.constants.ts`, `*.utils.ts`), ao lado de quem os usa.
+Organizado em camadas: `core` (o que é do app inteiro), `shared` (o que mais de uma tela usa) e `pages` (uma pasta por tela, com `components/` para as partes exclusivas dela). Cada pasta tem um `index.ts` como fronteira pública, e os imports entre camadas usam os aliases `@core/*`, `@shared/*`, `@pages/*` e `@env/*`. Tipos, constantes e funções auxiliares ficam em arquivos próprios (`*.types.ts`, `*.constants.ts`, `*.utils.ts`), ao lado de quem os usa. Os estilos globais (tokens do Tailwind, tema escuro, virada de página, botões e letra de mão) ficam em `src/styles/`, divididos por assunto; o que é de uma tela só fica no `.css` dela.
 
 ```text
 tf-front-fiap/
@@ -75,6 +75,8 @@ tf-front-fiap/
 │   ├── vercel.json                 # Build, saída, cache e cabeçalhos de segurança na Vercel
 │   └── src/
 │       ├── environments/environment.ts   # useMock, URL da API e timeout
+│       ├── styles.css                    # Só junta os estilos globais (@import)
+│       ├── styles/                       # tokens, animations, theme-dark, page-turn, base e components/
 │       └── app/
 │           ├── app.*                     # Casca e fluxo das telas: níveis/caderno → estudo → jogo → resultado → revisão/quiz
 │           ├── core/

@@ -1,0 +1,342 @@
+@layer base {
+  /*
+   * Troca de tela: vira a folha do caderno (View Transitions API), com a lombada à esquerda.
+   * Avançando, o canto direito da folha atual levanta, a folha dobra e a dobra corre para a
+   * esquerda, mostrando o verso da folha e a próxima por baixo. Voltando (html[data-turn='back']),
+   * a folha anterior volta da esquerda e se desdobra por cima da atual.
+   * Só recortes (clip-path): a folha que vira mostra o que fica antes da borda solta, a de baixo o
+   * que fica depois da dobra, e o vão entre as duas é o verso, pintado no fundo do par de imagens.
+   * As três animações usam os mesmos quadros-chave e tempo linear para andar juntas; a aceleração
+   * está nos próprios quadros (gerados por script, ease-in-out).
+   */
+  ::view-transition-image-pair(root) {
+    /*
+     * O verso é o mesmo papel da folha, com a pauta na mesma altura das linhas da página
+     * (--pauta-y, acertado pela rolagem em app.ts). Só a curva da dobra ganha uma sombra leve
+     * perto do vinco e da borda solta e um brilho no meio.
+     */
+    --verso-sombra: 29 43 79;
+    --verso-sombra-vinco: 0.12;
+    --verso-sombra-borda: 0.06;
+    --verso-brilho: rgb(255 255 255 / 0.55);
+    --ao-longo: calc(var(--vinco) - var(--borda));
+    background-color: var(--color-paper);
+    /* A pauta vai por cima do sombreado, para o brilho do meio não apagar as linhas. */
+    background-image:
+      linear-gradient(transparent 27px, var(--color-line) 27px),
+      linear-gradient(
+        var(--giro),
+        rgb(var(--verso-sombra) / var(--verso-sombra-borda)) var(--borda),
+        rgb(var(--verso-sombra) / 0) calc(var(--borda) + var(--ao-longo) * 0.12),
+        var(--verso-brilho) calc(var(--borda) + var(--ao-longo) * 0.45),
+        rgb(var(--verso-sombra) / 0) calc(var(--borda) + var(--ao-longo) * 0.82),
+        rgb(var(--verso-sombra) / var(--verso-sombra-vinco)) var(--vinco)
+      );
+    background-size:
+      auto 28px,
+      auto;
+    background-position:
+      0 var(--pauta-y, 0px),
+      0 0;
+    animation: verso-da-folha 720ms linear both;
+  }
+
+  html[data-theme='dark']::view-transition-image-pair(root) {
+    --verso-sombra: 0 0 0;
+    --verso-sombra-vinco: 0.4;
+    --verso-sombra-borda: 0.25;
+    --verso-brilho: rgb(255 255 255 / 0.05);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation-duration: 720ms;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  ::view-transition-old(root) {
+    animation-name: folha-vai;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: folha-de-baixo;
+  }
+
+  html[data-turn='back']::view-transition-old(root) {
+    animation-name: folha-de-baixo;
+    animation-direction: reverse;
+  }
+
+  html[data-turn='back']::view-transition-new(root) {
+    animation-name: folha-vai;
+    animation-direction: reverse;
+  }
+
+  html[data-turn='back']::view-transition-image-pair(root) {
+    animation-direction: reverse;
+  }
+
+  @keyframes folha-vai {
+    0% {
+      clip-path: polygon(0 0, 100% 0%, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 100% 100%, 0 100%);
+    }
+    10% {
+      clip-path: polygon(
+        0 0,
+        calc(99.2% + 0.138vh) -0.001vw,
+        calc(99.2% + 0.069vh - 0.028vw) calc(25% - 0.001vw),
+        calc(99.2% - 0.038vw) calc(50% - 0.001vw),
+        calc(99.2% - 0.069vh - 0.028vw) calc(75% - 0.001vw),
+        calc(99.2% - 0.138vh) calc(100% - 0.001vw),
+        calc(99.6% - 0.069vh) 100%,
+        0 100%
+      );
+    }
+    20% {
+      clip-path: polygon(
+        0 0,
+        calc(93.6% + 1.104vh) -0.071vw,
+        calc(93.6% + 0.552vh - 0.226vw) calc(25% - 0.071vw),
+        calc(93.6% - 0.301vw) calc(50% - 0.071vw),
+        calc(93.6% - 0.552vh - 0.226vw) calc(75% - 0.071vw),
+        calc(93.6% - 1.104vh) calc(100% - 0.071vw),
+        calc(96.8% - 0.552vh) 100%,
+        0 100%
+      );
+    }
+    30% {
+      clip-path: polygon(
+        0 0,
+        calc(78.4% + 3.661vh) -0.791vw,
+        calc(78.4% + 1.831vh - 0.749vw) calc(25% - 0.791vw),
+        calc(78.4% - 0.998vw) calc(50% - 0.791vw),
+        calc(78.4% - 1.831vh - 0.749vw) calc(75% - 0.791vw),
+        calc(78.4% - 3.661vh) calc(100% - 0.791vw),
+        calc(89.2% - 1.831vh) 100%,
+        0 100%
+      );
+    }
+    40% {
+      clip-path: polygon(
+        0 0,
+        calc(48.8% + 7.923vh) -4.057vw,
+        calc(48.8% + 3.962vh - 1.621vw) calc(25% - 4.057vw),
+        calc(48.8% - 2.161vw) calc(50% - 4.057vw),
+        calc(48.8% - 3.962vh - 1.621vw) calc(75% - 4.057vw),
+        calc(48.8% - 7.923vh) calc(100% - 4.057vw),
+        calc(74.4% - 3.962vh) 100%,
+        0 100%
+      );
+    }
+    50% {
+      clip-path: polygon(
+        0 0,
+        11vh -11vw,
+        calc(5.5vh - 2.25vw) calc(25% - 11vw),
+        -3vw calc(50% - 11vw),
+        calc(-5.5vh - 2.25vw) calc(75% - 11vw),
+        -11vh calc(100% - 11vw),
+        calc(50% - 5.5vh) 100%,
+        0 100%
+      );
+    }
+    60% {
+      clip-path: polygon(
+        0 0,
+        calc(-48.8% + 7.923vh) -11.79vw,
+        calc(-48.8% + 3.962vh - 1.621vw) calc(25% - 11.79vw),
+        calc(-48.8% - 2.161vw) calc(50% - 11.79vw),
+        calc(-48.8% - 3.962vh - 1.621vw) calc(75% - 11.79vw),
+        calc(-48.8% - 7.923vh) calc(100% - 11.79vw),
+        calc(25.6% - 3.962vh) 100%,
+        0 100%
+      );
+    }
+    70% {
+      clip-path: polygon(
+        0 0,
+        calc(-78.4% + 3.661vh) -6.531vw,
+        calc(-78.4% + 1.831vh - 0.749vw) calc(25% - 6.531vw),
+        calc(-78.4% - 0.998vw) calc(50% - 6.531vw),
+        calc(-78.4% - 1.831vh - 0.749vw) calc(75% - 6.531vw),
+        calc(-78.4% - 3.661vh) calc(100% - 6.531vw),
+        calc(10.8% - 1.831vh) 100%,
+        0 100%
+      );
+    }
+    80% {
+      clip-path: polygon(
+        0 0,
+        calc(-93.6% + 1.104vh) -2.137vw,
+        calc(-93.6% + 0.552vh - 0.226vw) calc(25% - 2.137vw),
+        calc(-93.6% - 0.301vw) calc(50% - 2.137vw),
+        calc(-93.6% - 0.552vh - 0.226vw) calc(75% - 2.137vw),
+        calc(-93.6% - 1.104vh) calc(100% - 2.137vw),
+        calc(3.2% - 0.552vh) 100%,
+        0 100%
+      );
+    }
+    90% {
+      clip-path: polygon(
+        0 0,
+        calc(-99.2% + 0.138vh) -0.275vw,
+        calc(-99.2% + 0.069vh - 0.028vw) calc(25% - 0.275vw),
+        calc(-99.2% - 0.038vw) calc(50% - 0.275vw),
+        calc(-99.2% - 0.069vh - 0.028vw) calc(75% - 0.275vw),
+        calc(-99.2% - 0.138vh) calc(100% - 0.275vw),
+        calc(0.4% - 0.069vh) 100%,
+        0 100%
+      );
+    }
+    100% {
+      clip-path: polygon(
+        0 0,
+        -100% 0%,
+        -100% 25%,
+        -100% 50%,
+        -100% 75%,
+        -100% 100%,
+        0% 100%,
+        0 100%
+      );
+    }
+  }
+
+  @keyframes folha-de-baixo {
+    0% {
+      clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+      filter: brightness(0.97);
+    }
+    10% {
+      clip-path: polygon(calc(99.6% + 0.069vh) 0, 100% 0, 100% 100%, calc(99.6% - 0.069vh) 100%);
+      filter: brightness(0.97);
+    }
+    20% {
+      clip-path: polygon(calc(96.8% + 0.552vh) 0, 100% 0, 100% 100%, calc(96.8% - 0.552vh) 100%);
+      filter: brightness(0.971);
+    }
+    30% {
+      clip-path: polygon(calc(89.2% + 1.831vh) 0, 100% 0, 100% 100%, calc(89.2% - 1.831vh) 100%);
+      filter: brightness(0.973);
+    }
+    40% {
+      clip-path: polygon(calc(74.4% + 3.962vh) 0, 100% 0, 100% 100%, calc(74.4% - 3.962vh) 100%);
+      filter: brightness(0.978);
+    }
+    50% {
+      clip-path: polygon(calc(50% + 5.5vh) 0, 100% 0, 100% 100%, calc(50% - 5.5vh) 100%);
+      filter: brightness(0.985);
+    }
+    60% {
+      clip-path: polygon(calc(25.6% + 3.962vh) 0, 100% 0, 100% 100%, calc(25.6% - 3.962vh) 100%);
+      filter: brightness(0.992);
+    }
+    70% {
+      clip-path: polygon(calc(10.8% + 1.831vh) 0, 100% 0, 100% 100%, calc(10.8% - 1.831vh) 100%);
+      filter: brightness(0.997);
+    }
+    80% {
+      clip-path: polygon(calc(3.2% + 0.552vh) 0, 100% 0, 100% 100%, calc(3.2% - 0.552vh) 100%);
+      filter: brightness(0.999);
+    }
+    90% {
+      clip-path: polygon(calc(0.4% + 0.069vh) 0, 100% 0, 100% 100%, calc(0.4% - 0.069vh) 100%);
+      filter: brightness(1);
+    }
+    100% {
+      clip-path: polygon(0% 0, 100% 0, 100% 100%, 0% 100%);
+      filter: brightness(1);
+    }
+  }
+
+  @keyframes verso-da-folha {
+    0% {
+      --giro: 90deg;
+      --borda: 100vw;
+      --vinco: 100vw;
+    }
+    10% {
+      --giro: 90.08deg;
+      --borda: calc(0.069vh + 99.162vw);
+      --vinco: calc(0.069vh + 99.6vw);
+    }
+    20% {
+      --giro: 90.63deg;
+      --borda: calc(0.552vh + 93.293vw);
+      --vinco: calc(0.552vh + 96.794vw);
+    }
+    30% {
+      --giro: 92.1deg;
+      --borda: calc(1.829vh + 77.349vw);
+      --vinco: calc(1.829vh + 89.14vw);
+    }
+    40% {
+      --giro: 94.53deg;
+      --borda: calc(3.949vh + 46.487vw);
+      --vinco: calc(3.949vh + 74.168vw);
+    }
+    50% {
+      --giro: 96.28deg;
+      --borda: calc(5.467vh - 3vw);
+      --vinco: calc(5.467vh + 49.7vw);
+    }
+    60% {
+      --giro: 94.53deg;
+      --borda: calc(3.949vh - 50.808vw);
+      --vinco: calc(3.949vh + 25.52vw);
+    }
+    70% {
+      --giro: 92.1deg;
+      --borda: calc(1.829vh - 79.346vw);
+      --vinco: calc(1.829vh + 10.793vw);
+    }
+    80% {
+      --giro: 90.63deg;
+      --borda: calc(0.552vh - 93.895vw);
+      --vinco: calc(0.552vh + 3.2vw);
+    }
+    90% {
+      --giro: 90.08deg;
+      --borda: calc(0.069vh - 99.238vw);
+      --vinco: calc(0.069vh + 0.4vw);
+    }
+    100% {
+      --giro: 90deg;
+      --borda: -100vw;
+      --vinco: 0vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-image-pair(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
+  }
+}
+
+/*
+ * Virada de página: ângulo da dobra e onde ficam a borda solta e o vinco ao longo do gradiente do
+ * verso. Registradas para que o navegador as anime quadro a quadro.
+ */
+@property --giro {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 90deg;
+}
+
+@property --borda {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --vinco {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}

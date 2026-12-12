@@ -11,6 +11,7 @@ import { cardLabel, cardTextSize } from './game-card.utils';
   selector: 'app-game-card',
   imports: [Icon, PictogramPipe],
   templateUrl: './game-card.html',
+  styleUrl: './game-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
 })
