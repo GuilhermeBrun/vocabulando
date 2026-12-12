@@ -1,20 +1,23 @@
 # Vocabulando: jogo da memória de vocabulário em inglês
 
-Jogo da memória de vocabulário. Enquanto a API do grupo não fica pronta, as palavras vêm de um banco local (mock) e o jogo abre na hora, sem rede. As cartas trazem palavras em inglês e a tradução em português: o jogador tem de achar cada par inglês ↔ português no menor tempo possível. Antes de cada nível, o jogador estuda as palavras em fichas; depois, pode revisar, fazer um quiz rápido e consultar tudo o que já estudou no caderno de palavras.
+O Vocabulando ajuda a aumentar o vocabulário em inglês. As palavras vêm da API de palavras do grupo (um BFF, `GET /ask`), que devolve cada palavra com a tradução, uma explicação e uma frase de exemplo, e o front transforma esse retorno em jogo: as cartas trazem a palavra em inglês e a tradução em português, e o jogador tem de achar cada par inglês ↔ português no menor tempo possível. Antes de cada nível, o jogador estuda as palavras em fichas; depois, pode revisar, fazer um quiz rápido e consultar tudo o que já estudou no caderno de palavras.
 
 Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, feito em Angular.
 
 ## Integrantes
 
-- _(preencher nome e RM de cada integrante)_
+| Nome | RM |
+| --- | --- |
+| Guilherme Brun Moraes | 374592 |
+| Vinicius Ribeiro Neri | 375190 |
 
 ## Links
 
 | O quê | URL |
 | --- | --- |
-| Repositório público | https://github.com/GuilhermeBrun/vocabulando |
-| Front publicado | _(preencher após o deploy)_ |
-| API do grupo | _(preencher após o deploy do back)_ |
+| Repositório público (front e API) | https://github.com/GuilhermeBrun/vocabulando |
+| Front publicado (Vercel) | https://vocabulando.vercel.app |
+| API de palavras (código) | [`backend/`](./backend) |
 
 ## Como funciona o jogo
 
@@ -28,7 +31,7 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 - Cada par é a carta da palavra em inglês e a carta em português: a tradução curta (`translation`) ou, se ela faltar, a explicação (`description`).
 - Os níveis abrem em sequência: o nível 2 libera quando você vence o 1, e assim por diante.
 - **Estudo antes do jogo:** ao escolher um nível, as palavras dele aparecem uma por vez em fichas. A frente traz a palavra em inglês, o pictograma e o botão de ouvir; o verso, a tradução, a explicação e a frase de exemplo. As fichas passam como cartões de um monte: avançando, a de cima sai para a esquerda e a próxima sobe do monte; voltando, a anterior volta por cima. As setas ← → do teclado passam as fichas, e o botão **Começar o jogo** fica sempre à mão para quem quiser pular o estudo.
-- Cada nível pede só as palavras de que precisa (N = número de pares) e embaralha as cartas. Com o mock, elas são sorteadas do banco local na hora; com a API, vêm de `GET /ask?quantidade=N`.
+- Cada nível pede à API só as palavras de que precisa (`GET /ask?quantidade=N`, com N = número de pares) e embaralha as cartas.
 - **Tempo:** o cronômetro começa na primeira carta virada e para no último par.
 - **Jogadas:** cada tentativa de par conta uma jogada. Um par errado fecha sozinho depois de menos de 1 segundo, ou na hora, se você virar outra carta.
 - **Recordes:** o melhor tempo, as melhores estrelas de cada nível e os níveis liberados ficam salvos no navegador (`localStorage`). A tela de níveis mostra os recordes e as estrelas.
@@ -44,9 +47,9 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 - **Pronúncia:** ao virar a carta em inglês no jogo, o navegador fala a palavra (só com o som ligado). Nas fichas de estudo, a palavra só é falada no botão de ouvir. Nas fichas, no resultado e no caderno, os botões de ouvir falam a palavra e a frase de exemplo. Usa a voz do sistema (Web Speech API), então a voz muda de aparelho para aparelho; sem suporte, os botões não aparecem.
 - **Animações:** cartas distribuídas uma a uma, virada 3D, brilho no par certo, troca de tela como uma folha de caderno virando, com o verso aparecendo na dobra (View Transitions API, onde houver; avança para a esquerda e volta para a direita, conforme `pageTurn` em [`app.utils.ts`](./frontend/src/app/app.utils.ts)) e o nível liberado crescendo na lista. Com "reduzir movimento" ligado no sistema, as animações saem e o tempo aparece direto.
 - **Imagens:** pictogramas do OpenMoji nas cartas em inglês e nos cards do resultado, e duas ilustrações em SVG feitas para o tema (caixa e pilha de fichas).
-- **Carregando e erros (só com a API ligada):** enquanto carrega, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a primeira carga pode levar até 1 minuto (a API gratuita pode estar acordando). Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
+- **Carregando e erros:** enquanto a API responde, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a primeira carga pode levar até 1 minuto (a API gratuita pode estar acordando). Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
 - **Acessibilidade:** dá para jogar pelo teclado, e cada carta tem um nome acessível que diz o estado dela.
-- **Dados:** o banco local tem 30 palavras ([`mock-words.constants.ts`](./frontend/src/app/shared/data-access/words/mock-words.constants.ts)) no mesmo formato da API do grupo (ver [`backend/mock/ask.json`](./backend/mock/ask.json)). Para usar a API, veja [Ligar a API do grupo](#ligar-a-api-do-grupo).
+- **Modo local:** para desenvolver e testar sem o back, o front tem um banco local com 30 palavras ([`mock-words.constants.ts`](./frontend/src/app/shared/data-access/words/mock-words.constants.ts)), no mesmo formato da API (ver [`backend/mock/ask.json`](./backend/mock/ask.json)). Veja [Configurar a API](#configurar-a-api).
 
 ## Stack
 
@@ -54,10 +57,12 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 | --- | --- |
 | Framework | Angular 22: componentes standalone, signals e sem zone.js |
 | Estilo | Tailwind CSS 4, fontes Nunito e Caveat (Google Fonts) |
-| Dados | Mock local hoje; API do grupo (`GET /ask`) quando `useMock` for `false` |
+| Dados | API de palavras do grupo (`GET /ask`), em `backend/`; banco local (mock) para desenvolver sem o back |
 | Testes | Vitest pelo `ng test`, com `HttpTestingController` |
 | Qualidade | ESLint com as regras de Angular, TypeScript e JSDoc e as do SonarJS (as mesmas do SonarQube), Prettier |
 | Linguagem | TypeScript 6, em modo estrito |
+| CI | GitHub Actions: ESLint, Prettier, testes com cobertura mínima de 80% e build em cada pull request |
+| Deploy | Vercel, com publicação automática a cada merge na `main` |
 
 ## Estrutura
 
@@ -65,6 +70,8 @@ Organizado em camadas: `core` (o que é do app inteiro), `shared` (o que mais de
 
 ```text
 tf-front-fiap/
+├── .github/workflows/qualidade.yml # CI: ESLint, Prettier, testes com cobertura e build
+├── docs/lighthouse/                # Prints e relatórios completos do Lighthouse
 ├── frontend/                       # App Angular
 │   ├── public/
 │   │   ├── favicon.svg
@@ -102,8 +109,8 @@ tf-front-fiap/
 │               ├── game-board/           # Tabuleiro, com game-card (carta) e game-stats (pares, tempo, jogadas)
 │               ├── level-summary/        # Resultado do nível, com confetti
 │               └── quick-quiz/           # Quiz rápido
-└── backend/                        # API do grupo: feita por outra pessoa
-    └── mock/ask.json               # Mock da resposta de GET /ask, molde para o back
+└── backend/                        # API de palavras (GET /ask)
+    └── mock/ask.json               # Exemplo da resposta de GET /ask: o contrato entre a API e o front
 ```
 
 ## Como executar
@@ -126,13 +133,21 @@ npm run lint           # ESLint com as regras do projeto e do SonarJS
 npm run format:check   # confere a formatação (npm run format corrige)
 ```
 
-### Ligar a API do grupo
+### Configurar a API
 
-Em [`frontend/src/environments/environment.ts`](./frontend/src/environments/environment.ts), troque `useMock` para `false` e preencha `apiBaseUrl` com a URL da API, sem barra no final. Depois gere o build de novo. Com `useMock: true` (padrão de hoje), o front não chama rede nenhuma.
+Em [`frontend/src/environments/environment.ts`](./frontend/src/environments/environment.ts):
+
+- `apiBaseUrl`: URL da API de palavras, sem barra no final;
+- `useMock`: `false` busca as palavras na API; `true` usa o banco local, sem rede, para desenvolver sem o back;
+- `requestTimeoutMs`: quanto esperar pela API (60 s, porque hospedagem gratuita pode levar perto de 1 minuto para acordar).
+
+Depois de trocar, gere o build de novo.
 
 ## Deploy
 
 ### Vercel
+
+O repositório está ligado à Vercel: cada merge na `main` publica em produção (https://vocabulando.vercel.app), e cada pull request ganha uma URL de prévia. Para montar o projeto do zero:
 
 1. Importe o repositório na Vercel.
 2. Em **Root Directory**, escolha `frontend`.
@@ -146,9 +161,13 @@ Em [`frontend/src/environments/environment.ts`](./frontend/src/environments/envi
 
 A página não tem rotas, então não precisa de regra de rewrite para SPA.
 
-## Back-end (API do grupo)
+## Qualidade
 
-Outra pessoa do grupo vai fazer o back. Por enquanto ele é só um mock: [`backend/mock/ask.json`](./backend/mock/ask.json) mostra o formato da resposta.
+A `main` é protegida por um ruleset no GitHub: mudança entra só por pull request, e o merge exige os quatro checks do workflow [`qualidade.yml`](./.github/workflows/qualidade.yml): **ESLint** (com as regras do SonarJS), **Prettier**, **Testes e cobertura** (mínimo de 80%) e **Build**. Hoje são 151 testes, com cerca de 97% das linhas cobertas.
+
+## API de palavras (back-end)
+
+A API fica em [`backend/`](./backend) e é dona dos dados e das regras de vocabulário: escolhe as palavras, garante que não se repetem e devolve tradução, explicação e frase de exemplo. O front só consome o retorno. [`backend/mock/ask.json`](./backend/mock/ask.json) mostra o formato da resposta.
 
 **Requisição:** `GET /ask?quantidade=N`. O front pede de 2 a 5 palavras, uma por par do nível.
 
@@ -163,7 +182,7 @@ Outra pessoa do grupo vai fazer o back. Por enquanto ele é só um mock: [`backe
 
 **Erro:** status HTTP de erro (`429`, `500`…) com `{ "error": "mensagem para o usuário" }`. O front mostra essa mensagem.
 
-Os testes do front leem esse mock e conferem que o banco local segue o mesmo formato. Se o formato mudar sem o front acompanhar, o teste falha.
+Os testes do front leem esse exemplo e conferem que o banco local segue o mesmo formato. Se o formato mudar sem o front acompanhar, o teste falha.
 
 ## Créditos
 
@@ -173,13 +192,19 @@ Os testes do front leem esse mock e conferem que o banco local segue o mesmo for
 
 ## Web Vitals (Lighthouse)
 
-> Espaço para o print do Lighthouse, feito após o deploy. No Chrome, em aba anônima, abra a URL publicada, vá em DevTools → **Lighthouse**, marque Performance, Accessibility, Best Practices e SEO e clique em **Analyze page load**. Salve o print em `docs/lighthouse.png` e referencie aqui.
+Medido com o Lighthouse 13.8 em https://vocabulando.vercel.app, em 12/12/2026, nos perfis **celular** (Moto G Power emulado, 4G lento e CPU 4× mais lenta) e **desktop**. Performance, Accessibility, Best Practices e SEO ficaram em 100 nos dois.
 
-| Métrica | O que mede | Bom |
-| --- | --- | --- |
-| **FCP** (First Contentful Paint) | Tempo até aparecer o primeiro texto ou imagem na tela. | ≤ 1,8 s |
-| **LCP** (Largest Contentful Paint) | Tempo até aparecer o maior elemento visível (aqui, o título da tela de níveis). Indica quando a página parece carregada. | ≤ 2,5 s |
-| **TBT** (Total Blocking Time) | Tempo em que o JavaScript travou a página e impediu cliques entre o FCP e a página ficar interativa. No Lighthouse, aproxima o INP. | ≤ 200 ms |
-| **CLS** (Cumulative Layout Shift) | O quanto o layout pula enquanto carrega. As cartas têm altura fixa e as fontes usam `display=swap` para evitar isso. | ≤ 0,1 |
-| **Speed Index** | Velocidade com que o conteúdo visível vai sendo preenchido. | ≤ 3,4 s |
-| **INP** (Interaction to Next Paint) | Tempo entre uma interação (ex.: virar uma carta) e a próxima atualização da tela. Só é medido com usuários reais (Chrome UX Report / PageSpeed Insights). | ≤ 200 ms |
+| Celular | Desktop |
+| --- | --- |
+| ![Lighthouse no celular: 100 em todas as categorias](./docs/lighthouse/lighthouse-mobile.png) | ![Lighthouse no desktop: 100 em todas as categorias](./docs/lighthouse/lighthouse-desktop.png) |
+
+Relatórios completos em PDF: [celular](./docs/lighthouse/lighthouse-mobile.pdf) e [desktop](./docs/lighthouse/lighthouse-desktop.pdf).
+
+| Métrica | O que mede | Bom | Celular | Desktop |
+| --- | --- | --- | --- | --- |
+| **FCP** (First Contentful Paint) | Tempo até aparecer o primeiro texto ou imagem na tela. | ≤ 1,8 s | 0,8 s | 0,2 s |
+| **LCP** (Largest Contentful Paint) | Tempo até aparecer o maior elemento visível (aqui, o título "Bora estudar!" da tela de níveis). Indica quando a página parece carregada. | ≤ 2,5 s | 0,8 s | 0,2 s |
+| **TBT** (Total Blocking Time) | Tempo em que o JavaScript travou a página e impediu cliques entre o FCP e a página ficar interativa. No Lighthouse, faz o papel do INP. | ≤ 200 ms | 20 ms | 0 ms |
+| **CLS** (Cumulative Layout Shift) | O quanto o layout pula enquanto carrega. As cartas têm altura fixa e as fontes usam `display=swap` para evitar isso. | ≤ 0,1 | 0,009 | 0,003 |
+| **Speed Index** | Velocidade com que o conteúdo visível vai sendo preenchido. | ≤ 3,4 s | 0,8 s | 0,2 s |
+| **INP** (Interaction to Next Paint) | Tempo entre uma interação (ex.: virar uma carta) e a próxima atualização da tela. Só é medido com usuários reais (Chrome UX Report / PageSpeed Insights), por isso não aparece no Lighthouse. | ≤ 200 ms | — | — |
