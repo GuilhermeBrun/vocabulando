@@ -1,0 +1,66 @@
+# Confere o front a cada push na main e em cada pull request.
+# Cada verificação vira um check separado no GitHub: ESLint (com as regras do SonarJS),
+# Prettier, testes com cobertura mínima de 80% e build de produção.
+name: Qualidade
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualidade-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  front:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: ESLint
+            command: npm run lint
+          - check: Prettier
+            command: npm run format:check
+          - check: Testes e cobertura
+            command: npm run test:coverage
+          - check: Build
+            command: npm run build
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: ${{ matrix.check }}
+        run: ${{ matrix.command }}
+
+      - name: Resumo da cobertura
+        if: ${{ always() && hashFiles('frontend/coverage/vocabulando/coverage-summary.json') != '' }}
+        run: |
+          node -e '
+            const total = require("./coverage/vocabulando/coverage-summary.json").total;
+            const rows = [["Linhas", "lines"], ["Instruções", "statements"], ["Ramos", "branches"], ["Funções", "functions"]];
+            console.log("### Cobertura de testes (mínimo de 80%)\n");
+            console.log("| Métrica | Cobertura | Cobertos |");
+            console.log("| --- | --- | --- |");
+            for (const [label, key] of rows) {
+              const metric = total[key];
+              console.log("| " + label + " | " + metric.pct + "% | " + metric.covered + " de " + metric.total + " |");
+            }
+          ' >> "$GITHUB_STEP_SUMMARY"
