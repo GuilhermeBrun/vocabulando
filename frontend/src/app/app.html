@@ -1,0 +1,151 @@
+<div class="flex min-h-dvh flex-col">
+  <header class="border-b-2 border-rule bg-card">
+    <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+      <svg class="size-9 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="var(--color-pen-500)" />
+        <rect x="5" y="8" width="22" height="17" rx="2.5" fill="var(--color-card)" />
+        <rect x="5" y="12.5" width="22" height="1.6" fill="var(--color-margin-500)" />
+        <rect x="9" y="16.8" width="14" height="1.4" rx=".7" fill="#9fb4ea" />
+        <rect x="9" y="20.4" width="9" height="1.4" rx=".7" fill="#9fb4ea" />
+      </svg>
+      <div>
+        <p class="text-xl leading-tight font-black tracking-tight text-ink">Vocabulando</p>
+        <p class="hidden text-sm text-muted sm:block">Jogo da memória de vocabulário em inglês</p>
+      </div>
+      <button
+        type="button"
+        class="btn-icon ml-auto"
+        [attr.aria-pressed]="sound.enabled()"
+        [title]="sound.enabled() ? 'Som ligado' : 'Som desligado'"
+        (click)="sound.toggle()"
+      >
+        @if (sound.enabled()) {
+          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              d="M10.5 3.75a.75.75 0 0 0-1.264-.546L5.203 7H2.667a.75.75 0 0 0-.7.48A6.985 6.985 0 0 0 1.5 10c0 .887.165 1.737.468 2.52.111.29.39.48.7.48h2.535l4.033 3.796a.75.75 0 0 0 1.264-.546V3.75ZM16.45 15.657a.75.75 0 0 1-1.06-1.06 6.5 6.5 0 0 0 0-9.193.75.75 0 1 1 1.06-1.061 8 8 0 0 1 0 11.314ZM14.329 13.536a.75.75 0 0 1-1.06-1.061 3.5 3.5 0 0 0 0-4.95.75.75 0 1 1 1.06-1.06 5 5 0 0 1 0 7.07Z"
+            />
+          </svg>
+        } @else {
+          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              d="M10.047 3.062a.75.75 0 0 1 .453.688v12.5a.75.75 0 0 1-1.264.546L5.203 13H2.667a.75.75 0 0 1-.7-.48A6.985 6.985 0 0 1 1.5 10c0-.887.165-1.737.468-2.52a.75.75 0 0 1 .7-.48h2.535l4.033-3.796a.75.75 0 0 1 .811-.142ZM13.78 7.22a.75.75 0 1 0-1.06 1.06L14.44 10l-1.72 1.72a.75.75 0 0 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L16.56 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L15.5 8.94l-1.72-1.72Z"
+            />
+          </svg>
+        }
+        <span class="sr-only">Som</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+    @let current = screen();
+    @switch (current.name) {
+      @case ('menu') {
+        <app-level-select (play)="startLevel($event)" />
+      }
+
+      @case ('loading') {
+        @let layout = boardLayout(current.level.pairs * 2);
+        <section
+          class="mx-auto"
+          [class]="layout.width"
+          aria-labelledby="titulo-carregando"
+          aria-busy="true"
+        >
+          <p class="stat-label">Nível {{ current.level.number }}</p>
+          <h1
+            id="titulo-carregando"
+            class="mt-0.5 text-3xl font-black tracking-tight text-ink sm:text-4xl"
+          >
+            Embaralhando as cartas…
+          </h1>
+          <p class="mt-1 text-muted" role="status">Buscando palavras na API.</p>
+          @if (isSlow()) {
+            <p
+              class="mt-4 rounded-xl border-2 border-marker-400 bg-marker-100 px-4 py-3 font-semibold text-marker-800"
+              data-testid="slow-notice"
+            >
+              A API pode estar acordando. Em hospedagem gratuita, a primeira chamada leva até 1
+              minuto.
+            </p>
+          }
+          <ul
+            class="mt-6 grid gap-3 sm:gap-5"
+            [class]="layout.columns"
+            aria-hidden="true"
+            data-testid="skeleton"
+          >
+            @for (item of skeletonCards(current.level); track item) {
+              <li
+                class="card-back aspect-[3/4] rounded-xl opacity-50 motion-safe:animate-pulse"
+              ></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @case ('error') {
+        <div
+          class="panel mx-auto max-w-xl border-margin-500 px-6 py-8 text-center sm:px-10"
+          role="alert"
+        >
+          <span
+            class="mx-auto grid size-12 place-items-center rounded-full bg-margin-50 text-margin-500"
+            aria-hidden="true"
+          >
+            <svg class="size-7" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </span>
+          <p class="mt-4 stat-label">Nível {{ current.level.number }}</p>
+          <h1 class="mt-0.5 text-2xl font-black tracking-tight text-ink sm:text-3xl">
+            {{ current.error.title }}
+          </h1>
+          <p class="mx-auto mt-2 max-w-prose text-muted">{{ current.error.message }}</p>
+          <div class="mt-6 flex flex-col-reverse justify-center gap-3 sm:flex-row">
+            <button type="button" class="btn-secondary" (click)="showMenu()">Ver níveis</button>
+            <button type="button" class="btn-primary" (click)="startLevel(current.level)">
+              Tentar de novo
+            </button>
+          </div>
+        </div>
+      }
+
+      @case ('playing') {
+        <app-game-board
+          [level]="current.level"
+          [deck]="current.deck"
+          [bestMs]="progress.bestTimes()[current.level.number]"
+          (completed)="finishLevel(current.level, current.words, $event)"
+          (quit)="showMenu()"
+        />
+      }
+
+      @case ('finished') {
+        <app-level-summary
+          [level]="current.level"
+          [result]="current.result"
+          [words]="current.words"
+          [memoryErrors]="current.memoryErrors"
+          (next)="nextLevel(current.level)"
+          (retry)="startLevel(current.level)"
+          (menu)="showMenu()"
+        />
+      }
+    }
+  </main>
+
+  <footer class="border-t-2 border-rule">
+    <p class="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">
+      Trabalho final de Front-end Engineering · FIAP 11AOJR. Pictogramas:
+      <a class="underline hover:text-ink" href="https://openmoji.org" rel="noopener" target="_blank"
+        >OpenMoji</a
+      >
+      (CC BY-SA 4.0). Sons: Kenney (CC0).
+    </p>
+  </footer>
+</div>

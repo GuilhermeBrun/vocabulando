@@ -1,0 +1,172 @@
+<section aria-labelledby="titulo-niveis" class="mx-auto max-w-2xl">
+  <div class="flex items-end gap-6">
+    <div class="min-w-0 flex-1">
+      <h1 id="titulo-niveis" class="text-3xl font-black tracking-tight text-ink sm:text-4xl">
+        Escolha um nível
+      </h1>
+      <p class="mt-1 text-muted">
+        Junte cada palavra em inglês com a tradução. O tempo começa na primeira carta, e o seu
+        melhor tempo fica salvo.
+      </p>
+    </div>
+    <img
+      src="ilustracoes/caixa-de-fichas.svg"
+      alt=""
+      width="120"
+      height="96"
+      class="hidden h-24 w-auto shrink-0 sm:block"
+    />
+  </div>
+
+  <dl class="panel mt-6 flex items-center gap-6 px-5 py-4">
+    <div class="min-w-0 flex-1">
+      <dt class="stat-label">Níveis concluídos</dt>
+      <dd class="flex items-center gap-3">
+        <span class="stat-value">{{ progress.completedCount() }} de {{ levels.length }}</span>
+        <span class="flex h-2.5 flex-1 gap-1" aria-hidden="true">
+          @for (level of levels; track level.number) {
+            <span
+              class="flex-1 rounded-full"
+              [class]="progress.bestTimes()[level.number] !== undefined ? 'bg-leaf-600' : 'bg-rule'"
+            ></span>
+          }
+        </span>
+      </dd>
+    </div>
+    <div class="shrink-0 text-right">
+      <dt class="stat-label">Soma dos recordes</dt>
+      <dd class="stat-value">
+        {{ progress.completedCount() ? formatDuration(progress.totalBestMs()) : '—' }}
+      </dd>
+    </div>
+  </dl>
+
+  <h2 class="sr-only">Níveis</h2>
+  <ol class="mt-8">
+    @for (level of levels; track level.number; let last = $last) {
+      @let state = status(level);
+      @let best = progress.bestTimes()[level.number];
+      @let stars = progress.bestStars()[level.number];
+      @let unlocking = level.number === justUnlocked;
+      <li
+        class="relative flex items-center gap-4"
+        [class.pb-4]="!last"
+        [attr.data-testid]="'nivel-' + level.number"
+      >
+        <!-- Trilha até o próximo nível -->
+        @if (!last) {
+          <span
+            class="absolute top-1/2 -bottom-1/2 left-6 w-1 -translate-x-1/2 rounded-full"
+            [class]="state === 'done' ? 'bg-leaf-600' : 'bg-rule'"
+            aria-hidden="true"
+          ></span>
+        }
+
+        <!-- Nó -->
+        <span
+          class="relative grid size-12 shrink-0 place-items-center rounded-full border-2 text-lg font-black"
+          [class]="
+            (state === 'done'
+              ? 'border-leaf-600 bg-leaf-600 text-white'
+              : state === 'current'
+                ? 'border-pen-500 bg-pen-500 text-white'
+                : 'border-rule-strong bg-paper text-muted') +
+            (unlocking ? ' motion-safe:animate-unlock motion-safe:[animation-delay:200ms]' : '')
+          "
+          [attr.data-unlocking]="unlocking || null"
+          aria-hidden="true"
+        >
+          @if (state === 'done') {
+            <svg class="size-6" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          } @else if (state === 'locked') {
+            <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          } @else {
+            {{ level.number }}
+          }
+        </span>
+
+        <!-- Cartão do nível -->
+        <div
+          class="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-panel border-2 px-5 py-4"
+          [class]="
+            state === 'current'
+              ? 'border-pen-500 bg-card'
+              : state === 'done'
+                ? 'border-rule bg-card'
+                : 'border-rule bg-transparent'
+          "
+        >
+          <div class="min-w-0">
+            <p
+              class="text-lg font-extrabold"
+              [class]="state === 'locked' ? 'text-muted' : 'text-ink'"
+            >
+              Nível {{ level.number }}
+              <span class="font-semibold text-muted">· {{ level.pairs * 2 }} cartas</span>
+            </p>
+            <p class="mt-0.5 text-sm text-muted">
+              @if (best !== undefined) {
+                Recorde
+                <span
+                  class="rounded-md bg-marker-400 px-1.5 font-extrabold text-ink tabular-nums"
+                  >{{ formatDuration(best) }}</span
+                >
+                @if (stars) {
+                  <span
+                    class="ml-1 inline-flex translate-y-0.5 gap-px"
+                    role="img"
+                    [attr.aria-label]="stars + ' de 3 estrelas'"
+                  >
+                    @for (slot of starSlots; track slot) {
+                      <svg
+                        class="size-4"
+                        [class]="slot <= stars ? 'text-marker-400' : 'text-rule'"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5Z"
+                          fill="currentColor"
+                          [class]="slot <= stars ? 'stroke-marker-800' : 'stroke-rule-strong'"
+                          stroke-width="2"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    }
+                  </span>
+                }
+              } @else if (state !== 'locked') {
+                Sem recorde ainda
+              } @else {
+                Vença o nível {{ level.number - 1 }} para liberar
+              }
+            </p>
+          </div>
+
+          @if (state !== 'locked') {
+            <button
+              type="button"
+              class="shrink-0 px-5"
+              [class]="state === 'current' ? 'btn-primary' : 'btn-secondary'"
+              (click)="play.emit(level)"
+            >
+              Jogar<span class="sr-only"> nível {{ level.number }}</span>
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ol>
+</section>

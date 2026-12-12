@@ -1,0 +1,188 @@
+<section class="mx-auto" [class]="layout().width" aria-labelledby="titulo-jogo">
+  <!-- Barra do jogo: sair, pares, tempo e jogadas -->
+  <div class="flex gap-3">
+    <button
+      type="button"
+      class="btn-secondary w-12 shrink-0 self-stretch px-0"
+      (click)="quit.emit()"
+    >
+      <svg class="size-6" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+        />
+      </svg>
+      <span class="sr-only">Sair do nível</span>
+    </button>
+
+    <dl class="panel flex min-w-0 flex-1 items-center gap-4 px-4 py-2 sm:gap-6">
+      <div class="min-w-0 flex-1">
+        <dt class="stat-label">Pares</dt>
+        <dd class="flex items-center gap-3">
+          <span class="stat-value">{{ state().matchedPairs.length }}/{{ level().pairs }}</span>
+          <span
+            class="h-2.5 min-w-6 flex-1 overflow-hidden rounded-full bg-rule"
+            aria-hidden="true"
+          >
+            <span
+              class="block h-full rounded-full bg-leaf-600 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+              [style.width.%]="progressPercent()"
+            ></span>
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt class="stat-label">Tempo</dt>
+        <dd class="stat-value" data-testid="tempo">{{ formatDuration(elapsed()) }}</dd>
+      </div>
+      <div>
+        <dt class="stat-label">Jogadas</dt>
+        <dd class="stat-value">{{ state().moves }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="relative mt-6">
+    <!-- Aviso de sequência (o @for recria o elemento a cada aviso, para a animação recomeçar) -->
+    @if (streakNotice(); as notice) {
+      @for (n of [notice]; track n.id) {
+        <p
+          class="pointer-events-none absolute top-0 right-0 z-10 rounded-xl border-2 border-marker-400 bg-marker-100 px-3 py-1.5 text-sm font-extrabold text-ink shadow-[0_4px_0_var(--color-marker-400)] motion-safe:animate-toast"
+          aria-hidden="true"
+        >
+          Sequência ×{{ n.count }}
+        </p>
+      }
+    }
+    <p class="stat-label">Nível {{ level().number }} de {{ totalLevels }}</p>
+    <h1 id="titulo-jogo" class="mt-0.5 text-2xl font-black tracking-tight text-ink sm:text-3xl">
+      Encontre os {{ level().pairs }} pares
+    </h1>
+    <p class="mt-1 text-sm text-muted sm:text-base">
+      @if (state().startedAt === null) {
+        O tempo começa quando você virar a primeira carta.
+      } @else if (bestMs(); as best) {
+        Seu recorde neste nível:
+        <span class="font-extrabold text-ink tabular-nums">{{ formatDuration(best) }}</span>
+      } @else {
+        Primeira vez neste nível: qualquer tempo vira recorde.
+      }
+    </p>
+  </div>
+
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+  <!-- Tabuleiro -->
+  <ul class="mt-5 grid gap-3 sm:gap-4" [class]="layout().columns">
+    @for (card of deck(); track card.id; let i = $index) {
+      @let cardStatus = cardState(card);
+      @let up = cardStatus !== 'down';
+      <li
+        class="@container perspective-midrange motion-safe:animate-deal"
+        [style.animation-delay.ms]="i * 45"
+      >
+        <button
+          type="button"
+          class="relative block aspect-[3/4] w-full cursor-pointer rounded-xl transition-[translate] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pen-500 enabled:hover:-translate-y-0.5 disabled:cursor-default data-[state=matched]:motion-safe:animate-pop data-[state=wrong]:motion-safe:animate-shake"
+          [attr.data-state]="cardStatus"
+          [disabled]="cardStatus === 'matched'"
+          [attr.aria-label]="cardLabel(card, i + 1)"
+          [attr.data-card]="i"
+          (click)="flip(card)"
+        >
+          <span
+            class="relative block size-full transition-transform duration-500 ease-[cubic-bezier(0.3,1.25,0.5,1)] transform-3d motion-reduce:transition-none"
+            [class.rotate-y-180]="up"
+          >
+            <!-- Verso -->
+            <span
+              class="card-back absolute inset-0 grid place-items-center rounded-xl backface-hidden"
+              aria-hidden="true"
+            >
+              <span class="absolute inset-1.5 rounded-lg border border-white/35"></span>
+              <span class="text-xl font-black text-white/90 @min-[10rem]:text-3xl">Aa</span>
+            </span>
+
+            <!-- Frente: ficha -->
+            <span
+              class="absolute inset-0 flex rotate-y-180 flex-col overflow-hidden rounded-xl border-2 backface-hidden"
+              [class]="
+                cardStatus === 'matched'
+                  ? 'border-leaf-600 bg-leaf-50 shadow-[0_4px_0_var(--color-leaf-700)]'
+                  : cardStatus === 'wrong'
+                    ? 'border-margin-500 bg-margin-50 shadow-[0_4px_0_var(--color-margin-700)]'
+                    : 'border-rule-strong bg-card shadow-[0_4px_0_var(--color-rule-strong)]'
+              "
+              aria-hidden="true"
+            >
+              @if (up) {
+                <span
+                  class="flex h-7 shrink-0 items-center justify-between border-b-2 px-2.5"
+                  [class]="cardStatus === 'matched' ? 'border-leaf-600' : 'border-margin-500'"
+                >
+                  <span class="text-xs font-bold text-muted">
+                    {{ card.kind === 'word' ? 'Inglês' : 'Português' }}
+                  </span>
+                  @if (cardStatus === 'matched') {
+                    <svg class="size-4 text-leaf-600" viewBox="0 0 20 20" fill="currentColor">
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  } @else if (cardStatus === 'wrong') {
+                    <svg class="size-4 text-margin-500" viewBox="0 0 20 20" fill="currentColor">
+                      <path
+                        d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+                      />
+                    </svg>
+                  }
+                </span>
+                <span
+                  class="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 p-2 text-center @min-[10rem]:gap-2 @min-[10rem]:p-3"
+                >
+                  @if (card.kind === 'word' && pictogramFor(card.text); as icon) {
+                    <img
+                      [src]="icon"
+                      alt=""
+                      width="48"
+                      height="48"
+                      class="size-9 @min-[8.5rem]:size-11"
+                    />
+                  }
+                  <span
+                    class="leading-tight break-words hyphens-auto"
+                    [class]="
+                      textSize(card) + (card.kind === 'word' ? ' text-pen-600' : ' text-ink')
+                    "
+                    [attr.lang]="card.kind === 'word' ? 'en' : 'pt-BR'"
+                  >
+                    {{ card.text }}
+                  </span>
+                </span>
+              }
+            </span>
+          </span>
+
+          <!-- Faíscas do par certo -->
+          @if (cardStatus === 'matched') {
+            <span
+              class="pointer-events-none absolute inset-0 motion-reduce:hidden"
+              aria-hidden="true"
+            >
+              @for (spark of sparks; track $index) {
+                <span
+                  class="absolute top-1/2 left-1/2 size-2.5 rounded-full opacity-0 motion-safe:animate-sparkle"
+                  [class]="$even ? 'bg-marker-400' : 'bg-leaf-600'"
+                  [style.--x]="spark.x + 'px'"
+                  [style.--y]="spark.y + 'px'"
+                  [style.animation-delay.ms]="150"
+                ></span>
+              }
+            </span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+</section>

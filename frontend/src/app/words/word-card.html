@@ -1,0 +1,53 @@
+<article class="panel flex h-full flex-col overflow-hidden">
+  <header class="flex items-center gap-3 border-b-2 border-margin-500 px-5 pt-4 pb-3">
+    @if (pictogram(); as icon) {
+      <img [src]="icon" alt="" width="40" height="40" class="size-10 shrink-0" />
+    }
+    <h3
+      class="min-w-0 flex-1 text-2xl font-black tracking-tight break-words text-pen-600"
+      lang="en"
+    >
+      {{ word().word }}
+    </h3>
+    @if (pronunciation.supported) {
+      <button type="button" class="btn-icon" (click)="pronunciation.speak(word().word)">
+        <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path
+            d="M10.5 3.75a.75.75 0 0 0-1.264-.546L5.203 7H2.667a.75.75 0 0 0-.7.48A6.985 6.985 0 0 0 1.5 10c0 .887.165 1.737.468 2.52.111.29.39.48.7.48h2.535l4.033 3.796a.75.75 0 0 0 1.264-.546V3.75ZM16.45 15.657a.75.75 0 0 1-1.06-1.06 6.5 6.5 0 0 0 0-9.193.75.75 0 1 1 1.06-1.061 8 8 0 0 1 0 11.314ZM14.329 13.536a.75.75 0 0 1-1.06-1.061 3.5 3.5 0 0 0 0-4.95.75.75 0 1 1 1.06-1.06 5 5 0 0 1 0 7.07Z"
+          />
+        </svg>
+        <span class="sr-only"
+          >Ouvir <span lang="en">{{ word().word }}</span></span
+        >
+      </button>
+    }
+    <span class="text-sm font-bold text-muted tabular-nums" aria-hidden="true">{{ number() }}</span>
+  </header>
+
+  <div class="flex flex-1 flex-col px-5 pt-3 pb-5">
+    @if (word().translation; as translation) {
+      <p class="text-lg font-extrabold text-ink">{{ translation }}</p>
+    }
+    <p class="mt-1 text-muted">{{ word().description }}</p>
+
+    <figure class="mt-auto pt-4">
+      <figcaption class="flex items-center justify-between gap-3">
+        <span class="stat-label">Exemplo</span>
+        @if (pronunciation.supported) {
+          <button type="button" class="btn-icon" (click)="pronunciation.speak(word().useCase)">
+            <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                d="M10.5 3.75a.75.75 0 0 0-1.264-.546L5.203 7H2.667a.75.75 0 0 0-.7.48A6.985 6.985 0 0 0 1.5 10c0 .887.165 1.737.468 2.52.111.29.39.48.7.48h2.535l4.033 3.796a.75.75 0 0 0 1.264-.546V3.75ZM16.45 15.657a.75.75 0 0 1-1.06-1.06 6.5 6.5 0 0 0 0-9.193.75.75 0 1 1 1.06-1.061 8 8 0 0 1 0 11.314ZM14.329 13.536a.75.75 0 0 1-1.06-1.061 3.5 3.5 0 0 0 0-4.95.75.75 0 1 1 1.06-1.06 5 5 0 0 1 0 7.07Z"
+              />
+            </svg>
+            <span class="sr-only">Ouvir a frase</span>
+          </button>
+        }
+      </figcaption>
+      <blockquote class="mt-1 text-ink" lang="en">
+        <!-- prettier-ignore -->
+        <p data-testid="example">@for (part of exampleParts(); track $index) {@if (part.match) {<mark class="rounded-sm bg-marker-400 px-0.5 font-bold text-ink">{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}</p>
+      </blockquote>
+    </figure>
+  </div>
+</article>

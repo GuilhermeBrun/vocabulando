@@ -1,0 +1,12 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Dependências e builds (o front tem o próprio .gitignore com o resto)
+node_modules/
+dist/
+.angular/
+
+# Variáveis de ambiente locais
+.env
+.env.*

@@ -1,0 +1,32 @@
+[
+  {
+    "word": "curious",
+    "translation": "curioso",
+    "description": "Curioso; interessado em aprender ou descobrir algo.",
+    "useCase": "She is curious about other cultures."
+  },
+  {
+    "word": "improve",
+    "translation": "melhorar",
+    "description": "Melhorar; tornar algo melhor do que era.",
+    "useCase": "I practice English every day to improve my speaking."
+  },
+  {
+    "word": "borrow",
+    "translation": "pegar emprestado",
+    "description": "Pegar emprestado algo de alguém, com a intenção de devolver.",
+    "useCase": "Can I borrow your dictionary?"
+  },
+  {
+    "word": "although",
+    "translation": "embora",
+    "description": "Embora; usado para apresentar um contraste.",
+    "useCase": "Although it was raining, we went for a walk."
+  },
+  {
+    "word": "reliable",
+    "translation": "confiável",
+    "description": "Confiável; em que se pode confiar.",
+    "useCase": "This website is a reliable source of information."
+  }
+]

@@ -1,0 +1,167 @@
+# Vocabulando: jogo da memória de vocabulário em inglês
+
+Jogo da memória de vocabulário. Enquanto a API do grupo não fica pronta, as palavras vêm de um banco local (mock) e o jogo abre na hora, sem rede. As cartas trazem palavras em inglês e a tradução em português: o jogador tem de achar cada par inglês ↔ português no menor tempo possível. Ao fim de cada nível, a tela mostra as palavras jogadas com tradução, explicação e frase de exemplo.
+
+Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, feito em Angular.
+
+## Integrantes
+
+- _(preencher nome e RM de cada integrante)_
+
+## Links
+
+| O quê | URL |
+| --- | --- |
+| Repositório público | https://github.com/GuilhermeBrun/vocabulando |
+| Front publicado | _(preencher após o deploy)_ |
+| API do grupo | _(preencher após o deploy do back)_ |
+
+## Como funciona o jogo
+
+| Nível | Cartas | Pares |
+| --- | --- | --- |
+| 1 | 4 | 2 |
+| 2 | 6 | 3 |
+| 3 | 8 | 4 |
+| 4 | 10 | 5 |
+
+- Cada par é a carta da palavra em inglês e a carta em português: a tradução curta (`translation`) ou, se ela faltar, a explicação (`description`).
+- Os níveis abrem em sequência: o nível 2 libera quando você vence o 1, e assim por diante.
+- Cada nível pede só as palavras de que precisa (N = número de pares) e embaralha as cartas. Com o mock, elas são sorteadas do banco local na hora; com a API, vêm de `GET /ask?quantidade=N`.
+- **Tempo:** o cronômetro começa na primeira carta virada e para no último par.
+- **Jogadas:** cada tentativa de par conta uma jogada. Um par errado fecha sozinho depois de menos de 1 segundo, ou na hora, se você virar outra carta.
+- **Recordes:** o melhor tempo, as melhores estrelas de cada nível e os níveis liberados ficam salvos no navegador (`localStorage`). A tela de níveis mostra os recordes e as estrelas.
+- **Estrelas:** de 1 a 3 por nível. Só tira estrela o erro de memória: errar o par de uma carta que você já tinha visto. Errar com cartas novas é sorte, não conta. Sem erro de memória, 3 estrelas; até metade dos pares, 2; mais que isso, 1.
+- **Sequência:** acertos seguidos mostram o aviso "Sequência ×N", e o som do acerto fica um pouco mais agudo a cada par.
+- **Fim do nível:** mostra o tempo (contando até o valor final), as jogadas, as estrelas, o carimbo de novo recorde e as palavras do nível com tradução, explicação e exemplo.
+- **Som:** efeitos ao virar carta, acertar, errar, terminar o nível, bater recorde e liberar nível. O som do resultado toca depois que a carta vira, para não entregar a resposta. O botão no topo liga e desliga, e a escolha fica salva.
+- **Pronúncia:** ao virar a carta em inglês, o navegador fala a palavra (só com o som ligado). No resultado, os botões de ouvir falam a palavra e a frase de exemplo. Usa a voz do sistema (Web Speech API), então a voz muda de aparelho para aparelho; sem suporte, os botões não aparecem.
+- **Animações:** cartas distribuídas uma a uma, virada 3D, brilho no par certo, transição entre telas (View Transitions API, onde houver) e o nível liberado crescendo na lista. Com "reduzir movimento" ligado no sistema, as animações saem e o tempo aparece direto.
+- **Imagens:** pictogramas do OpenMoji nas cartas em inglês e nos cards do resultado, e duas ilustrações em SVG feitas para o tema (caixa e pilha de fichas).
+- **Carregando e erros (só com a API ligada):** enquanto carrega, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a API pode estar acordando. Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
+- **Acessibilidade:** dá para jogar pelo teclado, e cada carta tem um nome acessível que diz o estado dela.
+- **Dados:** o banco local tem 30 palavras ([`mock-words.ts`](./frontend/src/app/words/mock-words.ts)) no mesmo formato da API do grupo (ver [`backend/mock/ask.json`](./backend/mock/ask.json)). Para usar a API, veja [Ligar a API do grupo](#ligar-a-api-do-grupo).
+
+## Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Framework | Angular 22: componentes standalone, signals e sem zone.js |
+| Estilo | Tailwind CSS 4, fonte Nunito (Google Fonts) |
+| Dados | Mock local hoje; API do grupo (`GET /ask`) quando `useMock` for `false` |
+| Testes | Vitest pelo `ng test`, com `HttpTestingController` |
+| Formatação | Prettier |
+| Linguagem | TypeScript 6, em modo estrito |
+
+## Estrutura
+
+```text
+tf-front-fiap/
+├── frontend/                     # App Angular
+│   ├── public/
+│   │   ├── favicon.svg
+│   │   ├── sons/                 # Efeitos sonoros (Kenney, CC0)
+│   │   ├── pictogramas/          # Pictogramas das palavras (OpenMoji, CC BY-SA 4.0)
+│   │   └── ilustracoes/          # Ilustrações SVG do tema
+│   └── src/
+│       ├── environments/environment.ts   # useMock, URL da API e timeout
+│       ├── app/app.*                     # Fluxo das telas: níveis → carregando/erro → jogo → resumo
+│       ├── app/audio/
+│       │   ├── game-sound.ts             # Efeitos sonoros (Web Audio API) e botão de som
+│       │   └── pronunciation.ts          # Pronúncia em inglês (Web Speech API)
+│       ├── app/game/
+│       │   ├── levels.ts                 # Níveis (pares por nível) e colunas da grade
+│       │   ├── memory-deck.ts            # Regras do jogo: baralho, par, fim, erros de memória, estrelas
+│       │   ├── game-progress.ts          # Recordes e níveis liberados (localStorage)
+│       │   ├── level-select.*            # Tela de níveis
+│       │   ├── game-board.*              # Tabuleiro, cronômetro e jogadas
+│       │   └── level-summary.*           # Resultado do nível e palavras jogadas
+│       └── app/words/
+│           ├── mock-words.ts             # Banco local de palavras (mock)
+│           ├── mock-words-api.ts         # Sorteia N palavras do banco, sem rede
+│           ├── words-api.ts              # GET /ask (API do grupo)
+│           ├── parse-words-response.ts   # Valida a resposta da API
+│           ├── describe-words-error.ts   # Traduz erros HTTP para a tela
+│           ├── highlight-word.ts         # Destaca a palavra na frase de exemplo
+│           ├── word-icons.ts             # Pictograma de cada palavra do banco local
+│           └── word-card.*               # Card de uma palavra (resumo do nível)
+└── backend/                      # API do grupo: feita por outra pessoa
+    └── mock/ask.json             # Mock da resposta de GET /ask, molde para o back
+```
+
+## Como executar
+
+Pré-requisito: **Node.js 22.22.3+ ou 24.15+** (exigência do Angular 22) e npm.
+
+```bash
+cd frontend
+npm install
+npm start          # http://localhost:4200
+```
+
+Outros comandos, todos dentro de `frontend/`:
+
+```bash
+npm run build          # build de produção em dist/vocabulando/browser
+npm run test:ci        # testes unitários uma vez (npm test fica em modo watch)
+npm run format:check   # confere a formatação
+```
+
+### Ligar a API do grupo
+
+Em [`frontend/src/environments/environment.ts`](./frontend/src/environments/environment.ts), troque `useMock` para `false` e preencha `apiBaseUrl` com a URL da API, sem barra no final. Depois gere o build de novo. Com `useMock: true` (padrão de hoje), o front não chama rede nenhuma.
+
+## Deploy
+
+### Vercel
+
+1. Importe o repositório na Vercel.
+2. Em **Root Directory**, escolha `frontend`.
+3. Framework preset: **Angular**. O build é `npm run build` e a saída fica em `dist/vocabulando/browser`.
+4. Clique em **Deploy**.
+
+### Netlify (alternativa)
+
+- **Base directory:** `frontend`
+- **Build command:** `npm run build`
+- **Publish directory:** `frontend/dist/vocabulando/browser`
+
+A página não tem rotas, então não precisa de regra de rewrite para SPA.
+
+## Back-end (API do grupo)
+
+Outra pessoa do grupo vai fazer o back. Por enquanto ele é só um mock: [`backend/mock/ask.json`](./backend/mock/ask.json) mostra o formato da resposta.
+
+**Requisição:** `GET /ask?quantidade=N`. O front pede de 2 a 5 palavras, uma por par do nível.
+
+**Resposta `200`:** um array direto com exatamente N palavras, todas diferentes entre si. Cada item tem:
+
+| Campo | Conteúdo | Exemplo |
+| --- | --- | --- |
+| `word` | palavra em inglês | `"curious"` |
+| `translation` | tradução curta em português | `"curioso"` |
+| `description` | explicação do significado, em português | `"Curioso; interessado em aprender ou descobrir algo."` |
+| `useCase` | frase de exemplo em inglês que usa a palavra | `"She is curious about other cultures."` |
+
+**Erro:** status HTTP de erro (`429`, `500`…) com `{ "error": "mensagem para o usuário" }`. O front mostra essa mensagem.
+
+Os testes do front leem esse mock e conferem que o banco local segue o mesmo formato. Se o formato mudar sem o front acompanhar, o teste falha.
+
+## Créditos
+
+- **Sons:** [Interface Sounds](https://kenney.nl/assets/interface-sounds), de Kenney, em domínio público (CC0). Convertidos para MP3.
+- **Pictogramas:** [OpenMoji](https://openmoji.org), o projeto de emojis livres do HfG Schwäbisch Gmünd, sob a licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). O crédito também aparece no rodapé do app.
+- **Ilustrações e logo:** feitas para este projeto, em SVG.
+
+## Web Vitals (Lighthouse)
+
+> Espaço para o print do Lighthouse, feito após o deploy. No Chrome, em aba anônima, abra a URL publicada, vá em DevTools → **Lighthouse**, marque Performance, Accessibility, Best Practices e SEO e clique em **Analyze page load**. Salve o print em `docs/lighthouse.png` e referencie aqui.
+
+| Métrica | O que mede | Bom |
+| --- | --- | --- |
+| **FCP** (First Contentful Paint) | Tempo até aparecer o primeiro texto ou imagem na tela. | ≤ 1,8 s |
+| **LCP** (Largest Contentful Paint) | Tempo até aparecer o maior elemento visível (aqui, o título da tela de níveis). Indica quando a página parece carregada. | ≤ 2,5 s |
+| **TBT** (Total Blocking Time) | Tempo em que o JavaScript travou a página e impediu cliques entre o FCP e a página ficar interativa. No Lighthouse, aproxima o INP. | ≤ 200 ms |
+| **CLS** (Cumulative Layout Shift) | O quanto o layout pula enquanto carrega. As cartas têm altura fixa e as fontes usam `display=swap` para evitar isso. | ≤ 0,1 |
+| **Speed Index** | Velocidade com que o conteúdo visível vai sendo preenchido. | ≤ 3,4 s |
+| **INP** (Interaction to Next Paint) | Tempo entre uma interação (ex.: virar uma carta) e a próxima atualização da tela. Só é medido com usuários reais (Chrome UX Report / PageSpeed Insights). | ≤ 200 ms |

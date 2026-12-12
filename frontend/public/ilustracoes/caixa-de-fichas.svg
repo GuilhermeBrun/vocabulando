@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none">
+  <ellipse cx="60" cy="90" rx="52" ry="4" fill="#e5dfd0"/>
+  <g transform="rotate(-9 38 34)">
+    <rect x="16" y="12" width="46" height="42" rx="4" fill="#fffefa" stroke="#cfc6b1" stroke-width="2"/>
+    <rect x="17" y="21" width="44" height="2" fill="#d64545"/>
+    <rect x="22" y="28" width="26" height="2.5" rx="1.25" fill="#dce5f8"/>
+  </g>
+  <g transform="rotate(8 80 30)">
+    <rect x="58" y="8" width="46" height="42" rx="4" fill="#fffefa" stroke="#cfc6b1" stroke-width="2"/>
+    <rect x="59" y="17" width="44" height="2" fill="#d64545"/>
+    <rect x="64" y="24" width="30" height="2.5" rx="1.25" fill="#dce5f8"/>
+  </g>
+  <rect x="36" y="4" width="46" height="44" rx="4" fill="#fffefa" stroke="#cfc6b1" stroke-width="2"/>
+  <rect x="37" y="14" width="44" height="2" fill="#d64545"/>
+  <rect x="42" y="21" width="32" height="2.5" rx="1.25" fill="#dce5f8"/>
+  <rect x="42" y="28" width="22" height="2.5" rx="1.25" fill="#dce5f8"/>
+  <path d="M8 40h104v38a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V40Z" fill="#2f5bd3"/>
+  <rect x="8" y="40" width="104" height="8" fill="#2549b0"/>
+  <rect x="44" y="58" width="32" height="15" rx="3" fill="#fffefa"/>
+  <rect x="50" y="64" width="20" height="3" rx="1.5" fill="#cfc6b1"/>
+</svg>
