@@ -1,6 +1,6 @@
 # Vocabulando: jogo da memória de vocabulário em inglês
 
-Jogo da memória de vocabulário. Enquanto a API do grupo não fica pronta, as palavras vêm de um banco local (mock) e o jogo abre na hora, sem rede. As cartas trazem palavras em inglês e a tradução em português: o jogador tem de achar cada par inglês ↔ português no menor tempo possível. Ao fim de cada nível, a tela mostra as palavras jogadas com tradução, explicação e frase de exemplo.
+Jogo da memória de vocabulário. Enquanto a API do grupo não fica pronta, as palavras vêm de um banco local (mock) e o jogo abre na hora, sem rede. As cartas trazem palavras em inglês e a tradução em português: o jogador tem de achar cada par inglês ↔ português no menor tempo possível. Antes de cada nível, o jogador estuda as palavras em fichas; depois, pode revisar, fazer um quiz rápido e consultar tudo o que já estudou no caderno de palavras.
 
 Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, feito em Angular.
 
@@ -27,6 +27,7 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 
 - Cada par é a carta da palavra em inglês e a carta em português: a tradução curta (`translation`) ou, se ela faltar, a explicação (`description`).
 - Os níveis abrem em sequência: o nível 2 libera quando você vence o 1, e assim por diante.
+- **Estudo antes do jogo:** ao escolher um nível, as palavras dele aparecem uma por vez em fichas. A frente traz a palavra em inglês, o pictograma e o botão de ouvir; o verso, a tradução, a explicação e a frase de exemplo. As fichas passam como cartões de um monte: avançando, a de cima sai para a esquerda e a próxima sobe do monte; voltando, a anterior volta por cima. As setas ← → do teclado passam as fichas, e o botão **Começar o jogo** fica sempre à mão para quem quiser pular o estudo.
 - Cada nível pede só as palavras de que precisa (N = número de pares) e embaralha as cartas. Com o mock, elas são sorteadas do banco local na hora; com a API, vêm de `GET /ask?quantidade=N`.
 - **Tempo:** o cronômetro começa na primeira carta virada e para no último par.
 - **Jogadas:** cada tentativa de par conta uma jogada. Um par errado fecha sozinho depois de menos de 1 segundo, ou na hora, se você virar outra carta.
@@ -34,11 +35,16 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 - **Estrelas:** de 1 a 3 por nível. Só tira estrela o erro de memória: errar o par de uma carta que você já tinha visto. Errar com cartas novas é sorte, não conta. Sem erro de memória, 3 estrelas; até metade dos pares, 2; mais que isso, 1.
 - **Sequência:** acertos seguidos mostram o aviso "Sequência ×N", e o som do acerto fica um pouco mais agudo a cada par.
 - **Fim do nível:** mostra o tempo (contando até o valor final), as jogadas, as estrelas, o carimbo de novo recorde e as palavras do nível com tradução, explicação e exemplo.
+- **Continuar estudando:** no resultado, **Revisar as fichas** abre as fichas do nível de novo, e **Fazer o quiz** pergunta, para cada palavra, qual termo em inglês tem aquele significado ou qual completa a frase de exemplo, com quatro opções. As duas voltam para o resultado.
+- **Caderno de palavras:** a aba **Caderno**, na tela inicial, guarda todas as palavras já estudadas, com busca por palavra ou tradução (sem diferenciar acentos), pronúncia e o botão **Marcar como dominada**. O caderno fica salvo no navegador (`localStorage`, chave `vocabulando:caderno:v1`).
+- **Visual:** o tema é um caderno escolar, com folha pautada e margem vermelha. O conteúdo é escrito direto na folha, como num livro: sem cards nem botões com borda (só as cartas do jogo e a ficha de estudo são papel solto). Ao passar o mouse, tocar ou focar pelo teclado, uma caneta circula o item (vermelha no mouse e no toque, azul no foco). Letra de mão (fonte Caveat) nas anotações e na ação principal.
+- **Tema escuro:** o botão de lua, no topo ao lado do som, troca o caderno claro pelo "caderno à noite": folha azul-escura, tinta clara, caneta azul-clara e marca-texto dourado, com contraste conferido (WCAG AA). Na primeira visita segue o modo do sistema; depois vale a escolha, salva no navegador (`localStorage`, chave `vocabulando:tema:v1`). Um script no `index.html` aplica o tema antes de a página aparecer, para não piscar claro.
+- **Anotações de revisão:** no resultado, no caderno e no verso da ficha, cada palavra aparece como anotação à mão num caderno de revisão: a palavra sublinhada, "→ tradução", "= significado" e "ex.:" com a palavra no marca-texto. As anotações ficam pousadas nas linhas da folha (a diretiva [`on-lines.ts`](./frontend/src/app/on-lines.ts) alinha a lista à pauta).
 - **Som:** efeitos ao virar carta, acertar, errar, terminar o nível, bater recorde e liberar nível. O som do resultado toca depois que a carta vira, para não entregar a resposta. O botão no topo liga e desliga, e a escolha fica salva.
-- **Pronúncia:** ao virar a carta em inglês, o navegador fala a palavra (só com o som ligado). No resultado, os botões de ouvir falam a palavra e a frase de exemplo. Usa a voz do sistema (Web Speech API), então a voz muda de aparelho para aparelho; sem suporte, os botões não aparecem.
-- **Animações:** cartas distribuídas uma a uma, virada 3D, brilho no par certo, transição entre telas (View Transitions API, onde houver) e o nível liberado crescendo na lista. Com "reduzir movimento" ligado no sistema, as animações saem e o tempo aparece direto.
+- **Pronúncia:** ao virar a carta em inglês no jogo, o navegador fala a palavra (só com o som ligado). Nas fichas de estudo, a palavra só é falada no botão de ouvir. Nas fichas, no resultado e no caderno, os botões de ouvir falam a palavra e a frase de exemplo. Usa a voz do sistema (Web Speech API), então a voz muda de aparelho para aparelho; sem suporte, os botões não aparecem.
+- **Animações:** cartas distribuídas uma a uma, virada 3D, brilho no par certo, troca de tela como uma folha de caderno virando, com o verso aparecendo na dobra (View Transitions API, onde houver; avança para a esquerda e volta para a direita, conforme `pageTurn` em `app.ts`) e o nível liberado crescendo na lista. Com "reduzir movimento" ligado no sistema, as animações saem e o tempo aparece direto.
 - **Imagens:** pictogramas do OpenMoji nas cartas em inglês e nos cards do resultado, e duas ilustrações em SVG feitas para o tema (caixa e pilha de fichas).
-- **Carregando e erros (só com a API ligada):** enquanto carrega, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a API pode estar acordando. Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
+- **Carregando e erros (só com a API ligada):** enquanto carrega, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a primeira carga pode levar até 1 minuto (a API gratuita pode estar acordando). Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
 - **Acessibilidade:** dá para jogar pelo teclado, e cada carta tem um nome acessível que diz o estado dela.
 - **Dados:** o banco local tem 30 palavras ([`mock-words.ts`](./frontend/src/app/words/mock-words.ts)) no mesmo formato da API do grupo (ver [`backend/mock/ask.json`](./backend/mock/ask.json)). Para usar a API, veja [Ligar a API do grupo](#ligar-a-api-do-grupo).
 
@@ -47,7 +53,7 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 | Camada | Tecnologia |
 | --- | --- |
 | Framework | Angular 22: componentes standalone, signals e sem zone.js |
-| Estilo | Tailwind CSS 4, fonte Nunito (Google Fonts) |
+| Estilo | Tailwind CSS 4, fontes Nunito e Caveat (Google Fonts) |
 | Dados | Mock local hoje; API do grupo (`GET /ask`) quando `useMock` for `false` |
 | Testes | Vitest pelo `ng test`, com `HttpTestingController` |
 | Formatação | Prettier |
@@ -65,7 +71,8 @@ tf-front-fiap/
 │   │   └── ilustracoes/          # Ilustrações SVG do tema
 │   └── src/
 │       ├── environments/environment.ts   # useMock, URL da API e timeout
-│       ├── app/app.*                     # Fluxo das telas: níveis → carregando/erro → jogo → resumo
+│       ├── app/app.*                     # Fluxo das telas: níveis/caderno → estudo → jogo → resumo → revisão/quiz
+│       ├── app/on-lines.ts               # Alinha um bloco às linhas da pauta da página
 │       ├── app/audio/
 │       │   ├── game-sound.ts             # Efeitos sonoros (Web Audio API) e botão de som
 │       │   └── pronunciation.ts          # Pronúncia em inglês (Web Speech API)
@@ -76,6 +83,13 @@ tf-front-fiap/
 │       │   ├── level-select.*            # Tela de níveis
 │       │   ├── game-board.*              # Tabuleiro, cronômetro e jogadas
 │       │   └── level-summary.*           # Resultado do nível e palavras jogadas
+│       ├── app/theme/
+│       │   └── color-theme.ts            # Tema claro ou escuro (segue o sistema até a pessoa escolher)
+│       ├── app/study/
+│       │   ├── study-deck.*              # Fichas de estudo (antes do jogo e na revisão)
+│       │   ├── quiz.ts                   # Monta as perguntas do quiz e confere a resposta
+│       │   ├── quick-quiz.*              # Tela do quiz rápido
+│       │   └── notebook-view.*           # Aba Caderno: busca e palavras dominadas
 │       └── app/words/
 │           ├── mock-words.ts             # Banco local de palavras (mock)
 │           ├── mock-words-api.ts         # Sorteia N palavras do banco, sem rede
@@ -84,7 +98,9 @@ tf-front-fiap/
 │           ├── describe-words-error.ts   # Traduz erros HTTP para a tela
 │           ├── highlight-word.ts         # Destaca a palavra na frase de exemplo
 │           ├── word-icons.ts             # Pictograma de cada palavra do banco local
-│           └── word-card.*               # Card de uma palavra (resumo do nível)
+│           ├── word-notebook.ts          # Caderno de palavras estudadas (localStorage)
+│           ├── word-notes.*              # Anotação à mão de uma palavra (tradução, significado, exemplo)
+│           └── word-card.*               # Card de uma palavra (resumo do nível e caderno)
 └── backend/                      # API do grupo: feita por outra pessoa
     └── mock/ask.json             # Mock da resposta de GET /ask, molde para o back
 ```

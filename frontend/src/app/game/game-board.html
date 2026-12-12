@@ -1,11 +1,7 @@
 <section class="mx-auto" [class]="layout().width" aria-labelledby="titulo-jogo">
   <!-- Barra do jogo: sair, pares, tempo e jogadas -->
   <div class="flex gap-3">
-    <button
-      type="button"
-      class="btn-secondary w-12 shrink-0 self-stretch px-0"
-      (click)="quit.emit()"
-    >
+    <button type="button" class="btn-icon size-12 self-center" (click)="quit.emit()">
       <svg class="size-6" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <path
           d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
@@ -14,7 +10,7 @@
       <span class="sr-only">Sair do nível</span>
     </button>
 
-    <dl class="panel flex min-w-0 flex-1 items-center gap-4 px-4 py-2 sm:gap-6">
+    <dl class="flex min-w-0 flex-1 items-center gap-4 px-1 py-2 sm:gap-6">
       <div class="min-w-0 flex-1">
         <dt class="stat-label">Pares</dt>
         <dd class="flex items-center gap-3">
@@ -46,10 +42,10 @@
     @if (streakNotice(); as notice) {
       @for (n of [notice]; track n.id) {
         <p
-          class="pointer-events-none absolute top-0 right-0 z-10 rounded-xl border-2 border-marker-400 bg-marker-100 px-3 py-1.5 text-sm font-extrabold text-ink shadow-[0_4px_0_var(--color-marker-400)] motion-safe:animate-toast"
+          class="hand pointer-events-none absolute top-0 right-0 z-10 rotate-3 bg-marker-100 px-3 pt-1 pb-1.5 text-2xl leading-none text-ink shadow-[0_4px_12px_rgb(29_43_79/0.18)] motion-safe:animate-toast"
           aria-hidden="true"
         >
-          Sequência ×{{ n.count }}
+          sequência ×{{ n.count }}
         </p>
       }
     }
@@ -57,16 +53,12 @@
     <h1 id="titulo-jogo" class="mt-0.5 text-2xl font-black tracking-tight text-ink sm:text-3xl">
       Encontre os {{ level().pairs }} pares
     </h1>
-    <p class="mt-1 text-sm text-muted sm:text-base">
-      @if (state().startedAt === null) {
-        O tempo começa quando você virar a primeira carta.
-      } @else if (bestMs(); as best) {
-        Seu recorde neste nível:
+    @if (bestMs(); as best) {
+      <p class="mt-1 text-sm text-muted sm:text-base">
+        Recorde:
         <span class="font-extrabold text-ink tabular-nums">{{ formatDuration(best) }}</span>
-      } @else {
-        Primeira vez neste nível: qualquer tempo vira recorde.
-      }
-    </p>
+      </p>
+    }
   </div>
 
   <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
@@ -82,7 +74,7 @@
       >
         <button
           type="button"
-          class="relative block aspect-[3/4] w-full cursor-pointer rounded-xl transition-[translate] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pen-500 enabled:hover:-translate-y-0.5 disabled:cursor-default data-[state=matched]:motion-safe:animate-pop data-[state=wrong]:motion-safe:animate-shake"
+          class="relative block aspect-[3/4] w-full cursor-pointer rounded-md transition-[translate] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pen-500 enabled:hover:-translate-y-0.5 disabled:cursor-default data-[state=matched]:motion-safe:animate-pop data-[state=wrong]:motion-safe:animate-shake"
           [attr.data-state]="cardStatus"
           [disabled]="cardStatus === 'matched'"
           [attr.aria-label]="cardLabel(card, i + 1)"
@@ -95,32 +87,38 @@
           >
             <!-- Verso -->
             <span
-              class="card-back absolute inset-0 grid place-items-center rounded-xl backface-hidden"
+              class="card-back absolute inset-0 grid place-items-center rounded-md backface-hidden"
               aria-hidden="true"
             >
-              <span class="absolute inset-1.5 rounded-lg border border-white/35"></span>
-              <span class="text-xl font-black text-white/90 @min-[10rem]:text-3xl">Aa</span>
+              <span class="absolute inset-1.5 rounded-sm border border-white/40"></span>
+              <span class="hand -rotate-6 text-4xl text-white @min-[10rem]:text-5xl">Aa</span>
             </span>
 
             <!-- Frente: ficha -->
             <span
-              class="absolute inset-0 flex rotate-y-180 flex-col overflow-hidden rounded-xl border-2 backface-hidden"
+              class="absolute inset-0 flex rotate-y-180 flex-col overflow-hidden rounded-md border-2 backface-hidden"
               [class]="
                 cardStatus === 'matched'
-                  ? 'border-leaf-600 bg-leaf-50 shadow-[0_4px_0_var(--color-leaf-700)]'
+                  ? 'border-leaf-600 bg-leaf-50 shadow-[0_3px_0_var(--color-leaf-700)]'
                   : cardStatus === 'wrong'
-                    ? 'border-margin-500 bg-margin-50 shadow-[0_4px_0_var(--color-margin-700)]'
-                    : 'border-rule-strong bg-card shadow-[0_4px_0_var(--color-rule-strong)]'
+                    ? 'border-margin-500 bg-margin-50 shadow-[0_3px_0_var(--color-margin-700)]'
+                    : 'ruled border-rule bg-card shadow-[0_3px_0_var(--color-rule-strong)]'
               "
               aria-hidden="true"
             >
               @if (up) {
                 <span
                   class="flex h-7 shrink-0 items-center justify-between border-b-2 px-2.5"
-                  [class]="cardStatus === 'matched' ? 'border-leaf-600' : 'border-margin-500'"
+                  [class]="
+                    cardStatus === 'matched'
+                      ? 'border-leaf-600'
+                      : cardStatus === 'wrong'
+                        ? 'border-margin-500'
+                        : 'border-margin-500 bg-card'
+                  "
                 >
-                  <span class="text-xs font-bold text-muted">
-                    {{ card.kind === 'word' ? 'Inglês' : 'Português' }}
+                  <span class="hand text-lg leading-none text-muted">
+                    {{ card.kind === 'word' ? 'inglês' : 'português' }}
                   </span>
                   @if (cardStatus === 'matched') {
                     <svg class="size-4 text-leaf-600" viewBox="0 0 20 20" fill="currentColor">

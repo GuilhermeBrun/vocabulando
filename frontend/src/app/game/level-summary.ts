@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 
+import { OnLines } from '../on-lines';
 import { WordCard } from '../words/word-card';
 import { Word } from '../words/word.model';
 import { formatDuration } from './format-duration';
@@ -46,7 +47,7 @@ function canAnimate(): boolean {
 
 @Component({
   selector: 'app-level-summary',
-  imports: [WordCard],
+  imports: [OnLines, WordCard],
   templateUrl: './level-summary.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -56,10 +57,15 @@ export class LevelSummary {
   readonly words = input.required<readonly Word[]>();
   /** Pares errados com uma carta que já tinha sido vista; é o que tira estrelas. */
   readonly memoryErrors = input.required<number>();
+  /** Comemoração (confete, carimbo, tempo contando). Fica desligada na volta do estudo. */
+  readonly celebrate = input(true);
 
   readonly next = output<void>();
   readonly retry = output<void>();
   readonly menu = output<void>();
+  /** Continuar estudando: rever as fichas do nível ou fazer o quiz. */
+  readonly review = output<void>();
+  readonly quiz = output<void>();
 
   protected readonly formatDuration = formatDuration;
   protected readonly isLastLevel = computed(() => this.level().number === LEVELS.length);
@@ -84,7 +90,7 @@ export class LevelSummary {
   constructor() {
     effect((onCleanup) => {
       const target = this.result().timeMs;
-      if (!canAnimate()) {
+      if (!this.celebrate() || !canAnimate()) {
         return;
       }
       const start = performance.now();

@@ -1,5 +1,5 @@
-<section class="mx-auto max-w-4xl" aria-labelledby="titulo-resumo">
-  @if (result().isRecord) {
+<section aria-labelledby="titulo-resumo">
+  @if (result().isRecord && celebrate()) {
     <div
       class="pointer-events-none fixed inset-0 z-10 overflow-hidden motion-reduce:hidden"
       aria-hidden="true"
@@ -17,7 +17,7 @@
     </div>
   }
 
-  <div class="panel mx-auto max-w-xl px-6 py-8 text-center sm:px-10">
+  <div class="mx-auto max-w-xl pt-2 text-center">
     <img
       src="ilustracoes/pilha-de-fichas.svg"
       alt=""
@@ -27,7 +27,8 @@
     />
     @if (result().isRecord) {
       <p
-        class="mx-auto mt-4 w-fit -rotate-6 rounded-lg border-[3px] border-margin-500 px-3 py-0.5 text-lg font-black text-margin-700 motion-safe:animate-stamp motion-safe:[animation-delay:350ms]"
+        class="mx-auto mt-4 w-fit -rotate-6 rounded-lg border-[3px] border-margin-500 px-3 py-0.5 text-lg font-black text-margin-700"
+        [class]="celebrate() ? 'motion-safe:animate-stamp motion-safe:[animation-delay:350ms]' : ''"
       >
         Novo recorde!
       </p>
@@ -52,7 +53,11 @@
       @for (slot of starSlots; track slot) {
         <svg
           class="size-10"
-          [class]="slot <= stars ? 'text-marker-400 motion-safe:animate-star' : 'text-rule'"
+          [class]="
+            slot <= stars
+              ? 'text-marker-400' + (celebrate() ? ' motion-safe:animate-star' : '')
+              : 'text-rule'
+          "
           [style.animation-delay.ms]="250 + slot * 180"
           viewBox="0 0 24 24"
           aria-hidden="true"
@@ -95,24 +100,75 @@
       </div>
     </dl>
 
-    <div class="mt-8 flex flex-col-reverse justify-center gap-3 sm:flex-row">
-      <button type="button" class="btn-secondary" (click)="menu.emit()">Ver níveis</button>
+    <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-10">
       <button
         type="button"
-        [class]="isLastLevel() ? 'btn-primary' : 'btn-secondary'"
-        (click)="retry.emit()"
+        class="btn-primary"
+        (click)="isLastLevel() ? retry.emit() : next.emit()"
       >
-        Jogar de novo
+        {{ isLastLevel() ? 'Jogar de novo' : 'Próximo nível' }}
+        <span aria-hidden="true">→</span>
       </button>
-      @if (!isLastLevel()) {
-        <button type="button" class="btn-primary" (click)="next.emit()">Próximo nível</button>
-      }
+      <div class="flex gap-8">
+        @if (!isLastLevel()) {
+          <button type="button" class="btn-secondary" (click)="retry.emit()">Jogar de novo</button>
+        }
+        <button type="button" class="btn-secondary" (click)="menu.emit()">Ver níveis</button>
+      </div>
     </div>
   </div>
 
-  <h2 class="mt-12 text-2xl font-black tracking-tight text-ink">Palavras deste nível</h2>
-  <p class="mt-1 text-muted">Revise a tradução e veja cada palavra usada numa frase.</p>
-  <ol class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <!-- Continuar estudando -->
+  <div class="mx-auto mt-14 max-w-xl">
+    <h2 class="text-2xl font-black tracking-tight text-ink">Continuar estudando</h2>
+    <ul class="mt-4 space-y-2">
+      <li>
+        <button
+          type="button"
+          class="pen-target flex items-center gap-4 py-2 pr-3 pl-1 text-left"
+          (click)="review.emit()"
+        >
+          <svg
+            class="size-7 shrink-0 text-pen-600"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect x="3" y="6" width="14" height="12" rx="2" />
+            <path d="M7 3h12a2 2 0 0 1 2 2v10" stroke-linecap="round" />
+            <path d="M3 10h14" stroke-linecap="round" />
+          </svg>
+          <span class="text-lg font-black text-ink">Revisar as fichas</span>
+        </button>
+      </li>
+      <li>
+        <button
+          type="button"
+          class="pen-target flex items-center gap-4 py-2 pr-3 pl-1 text-left"
+          (click)="quiz.emit()"
+        >
+          <svg
+            class="size-7 shrink-0 text-marker-800"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14" stroke-linecap="round" />
+            <circle cx="12" cy="17" r=".6" fill="currentColor" />
+          </svg>
+          <span class="text-lg font-black text-ink">Fazer o quiz</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <h2 class="mt-14 text-2xl font-black tracking-tight text-ink">Palavras deste nível</h2>
+  <ol appOnLines class="mt-2 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
     @for (word of words(); track word.word; let i = $index) {
       <li>
         <app-word-card class="h-full" [word]="word" [position]="i + 1" />

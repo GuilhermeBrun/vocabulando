@@ -1,0 +1,78 @@
+<section aria-labelledby="titulo-caderno">
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+    <h2 id="titulo-caderno" class="text-2xl font-black tracking-tight text-ink">Seu caderno</h2>
+    @if (notebook.count()) {
+      <p class="hand text-2xl leading-none text-pen-500">
+        {{ notebook.count() }} {{ notebook.count() === 1 ? 'palavra' : 'palavras' }} ·
+        {{ notebook.masteredCount() }}
+        {{ notebook.masteredCount() === 1 ? 'dominada' : 'dominadas' }}
+      </p>
+    }
+  </div>
+
+  @if (notebook.count() === 0) {
+    <div class="mt-8 text-center">
+      <img
+        src="ilustracoes/pilha-de-fichas.svg"
+        alt=""
+        width="160"
+        height="112"
+        class="mx-auto h-20 w-auto"
+      />
+      <p class="mt-4 text-xl font-black text-ink">Seu caderno ainda está vazio</p>
+      <p class="mx-auto mt-1 max-w-sm text-muted">
+        Cada palavra que você estudar antes de jogar fica guardada aqui para revisar depois.
+      </p>
+      <button type="button" class="btn-primary mt-5" (click)="showLevels.emit()">
+        Escolher um nível <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  } @else {
+    <label for="busca-caderno" class="stat-label mt-6 block">Buscar palavra ou tradução</label>
+    <div class="relative mt-1">
+      <svg
+        class="pointer-events-none absolute top-1/2 left-1 size-5 -translate-y-1/2 text-muted"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      <input
+        id="busca-caderno"
+        type="search"
+        autocomplete="off"
+        class="w-full rounded-none border-0 border-b-2 border-ink bg-transparent py-2.5 pr-2 pl-9 text-lg text-ink placeholder:text-muted focus-visible:border-pen-500 focus-visible:outline-none focus-visible:[box-shadow:0_2px_0_var(--color-pen-500)]"
+        placeholder="ex.: curious, viagem"
+        [value]="query()"
+        (input)="search($event)"
+      />
+    </div>
+    <p class="sr-only" aria-live="polite">
+      {{ results().length }} {{ results().length === 1 ? 'palavra' : 'palavras' }}
+    </p>
+
+    @if (results().length) {
+      <ul appOnLines class="mt-2 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+        @for (entry of results(); track entry.word.word) {
+          <li>
+            <app-word-card
+              class="h-full"
+              [word]="entry.word"
+              [mastered]="entry.mastered"
+              (toggleMastered)="notebook.toggleMastered(entry.word.word)"
+            />
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-6 text-muted" data-testid="busca-vazia">
+        Nenhuma palavra encontrada para “{{ query() }}”.
+      </p>
+    }
+  }
+</section>

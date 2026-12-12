@@ -1,0 +1,157 @@
+<section class="mx-auto max-w-xl" aria-labelledby="titulo-quiz">
+  <div class="flex items-center gap-3">
+    <button type="button" class="btn-icon" (click)="close.emit()">
+      <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+        />
+      </svg>
+      <span class="sr-only">Sair do quiz</span>
+    </button>
+    @if (!finished()) {
+      <p class="hand text-2xl leading-none text-ink" data-testid="posicao-pergunta">
+        pergunta {{ index() + 1 }} de {{ questions().length }}
+      </p>
+    }
+    <span class="ml-auto flex w-28 gap-1" aria-hidden="true">
+      @for (q of questions(); track $index) {
+        <span
+          class="h-2 flex-1 rounded-full transition-colors duration-300"
+          [class]="
+            $index < index() || ($index === index() && chosen() !== null)
+              ? 'bg-leaf-600'
+              : 'bg-rule'
+          "
+        ></span>
+      }
+    </span>
+  </div>
+
+  <h1 id="titulo-quiz" class="mt-6 text-3xl font-black tracking-tight text-ink">
+    Quiz do nível {{ levelNumber() }}
+  </h1>
+
+  @if (question(); as q) {
+    @for (item of [q]; track index()) {
+      <div class="mt-8 motion-safe:animate-slide-in">
+        @if (q.kind === 'meaning') {
+          <p class="stat-label">Qual palavra em inglês significa</p>
+          <p class="mt-1 text-2xl font-black tracking-tight text-balance text-ink sm:text-3xl">
+            “{{ q.meaning }}”?
+          </p>
+        } @else {
+          <p class="stat-label">Complete a frase</p>
+          <!-- prettier-ignore -->
+          <p class="mt-2 text-xl leading-relaxed font-semibold text-ink" lang="en" data-testid="frase-lacuna">@for (part of q.sentence; track $index) {@if (part.match) {@if (chosen() !== null) {<mark class="rounded-sm bg-marker-400 px-1 font-extrabold text-ink">{{ part.text }}</mark>} @else {<span class="inline-block w-20 border-b-2 border-ink align-baseline"><span class="sr-only">lacuna</span></span>}} @else {<span>{{ part.text }}</span>}}</p>
+        }
+
+        <ul class="mt-5 space-y-1">
+          @for (option of q.options; track option; let i = $index) {
+            @let right = isCorrect(q, option);
+            @let state =
+              chosen() === null
+                ? 'open'
+                : right
+                  ? 'right'
+                  : option === chosen()
+                    ? 'wrong'
+                    : 'other';
+            <li>
+              <button
+                type="button"
+                class="pen-group flex min-h-11 items-center gap-3 py-1.5 pr-4 pl-1 text-left text-xl font-bold"
+                [class]="
+                  state === 'right'
+                    ? 'text-leaf-700 [--pen-color:var(--color-leaf-600)] motion-safe:animate-correct'
+                    : state === 'wrong'
+                      ? 'text-margin-700 motion-safe:animate-shake'
+                      : state === 'other'
+                        ? 'text-muted opacity-60'
+                        : 'text-ink'
+                "
+                [attr.data-circled]="state === 'right' || null"
+                [disabled]="chosen() !== null"
+                [attr.data-option]="option"
+                (click)="choose(option)"
+              >
+                <span
+                  class="pen-mark hand w-6 text-center text-2xl leading-none text-pen-500 [--pen-inset:-0.4rem_-0.45rem]"
+                  aria-hidden="true"
+                  >{{ letters[i] }})</span
+                >
+                <span
+                  lang="en"
+                  [class]="
+                    state === 'wrong' ? 'line-through decoration-margin-500 decoration-[3px]' : ''
+                  "
+                  >{{ option }}</span
+                >
+                @if (state === 'right') {
+                  <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                } @else if (state === 'wrong') {
+                  <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+                    />
+                  </svg>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+
+        <div role="status" class="mt-5" data-testid="feedback-quiz">
+          @if (answeredRight() === true) {
+            <p class="hand text-3xl leading-none text-leaf-700">isso!</p>
+            <p class="mt-1 text-ink">
+              <strong lang="en">{{ q.answer.word }}</strong> = {{ meaningOf(q.answer) }}
+            </p>
+          } @else if (answeredRight() === false) {
+            <p class="hand text-3xl leading-none text-margin-700">quase!</p>
+            <p class="mt-1 text-ink">
+              A resposta é <strong lang="en">{{ q.answer.word }}</strong> ({{
+                meaningOf(q.answer)
+              }}).
+            </p>
+          }
+        </div>
+
+        @if (chosen() !== null) {
+          <button #proxima type="button" class="btn-primary mt-5 -ml-2" (click)="next()">
+            {{ index() + 1 === questions().length ? 'Ver resultado do quiz' : 'Próxima pergunta' }}
+            <span aria-hidden="true">→</span>
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <div class="mt-8 text-center motion-safe:animate-slide-in">
+      <p class="hand text-3xl text-pen-500">fim do quiz!</p>
+      <p class="mt-2 text-5xl font-black tracking-tight text-ink" data-testid="placar-quiz">
+        {{ score() }} de {{ questions().length }}
+      </p>
+      <p class="mt-1 font-bold text-muted">
+        {{ score() === 1 ? 'acerto' : 'acertos' }}
+      </p>
+      <p class="mx-auto mt-4 max-w-sm text-ink">
+        @if (score() === questions().length) {
+          Acertou todas. Essas palavras já estão ficando suas!
+        } @else {
+          Revise as fichas das palavras que errou e tente de novo.
+        }
+      </p>
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+        <button type="button" class="btn-primary" (click)="close.emit()">
+          Voltar ao resultado <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="btn-secondary" (click)="restart()">Refazer o quiz</button>
+      </div>
+    </div>
+  }
+</section>

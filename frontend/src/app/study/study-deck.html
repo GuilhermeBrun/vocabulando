@@ -1,0 +1,169 @@
+<section class="mx-auto max-w-md" aria-labelledby="titulo-estudo">
+  <div class="flex items-center gap-3">
+    <button type="button" class="btn-icon" (click)="close.emit()">
+      <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+        />
+      </svg>
+      <span class="sr-only">{{ closeLabel() }}</span>
+    </button>
+    <p class="hand text-2xl leading-none text-ink" aria-live="polite" data-testid="posicao-ficha">
+      palavra {{ index() + 1 }} de {{ words().length }}
+    </p>
+    <span class="ml-auto flex w-24 gap-1" aria-hidden="true">
+      @for (word of words(); track $index) {
+        <span
+          class="h-2 flex-1 rounded-full transition-colors duration-300"
+          [class]="$index <= index() ? 'bg-leaf-600' : 'bg-rule'"
+        ></span>
+      }
+    </span>
+  </div>
+
+  <h1 id="titulo-estudo" class="mt-6 text-3xl font-black tracking-tight text-balance text-ink">
+    {{ heading() }}
+  </h1>
+
+  <!--
+    Monte de fichas: as próximas ficam embaixo, só com a borda aparecendo. A ficha atual é recriada
+    a cada palavra (o @for acompanha a posição dela) para animar a chegada e a saída.
+  -->
+  <div class="relative mt-6 h-[25rem] perspective-distant sm:h-[22rem]">
+    @for (n of pile(); track n) {
+      <div
+        class="panel absolute inset-0 transition-[translate,rotate] duration-[420ms] ease-out motion-reduce:transition-none"
+        [class]="$index === 0 ? 'ficha-monte-1' : 'ficha-monte-2'"
+        aria-hidden="true"
+      ></div>
+    }
+    @for (card of onTable(); track card.position) {
+      @let word = card.word;
+      <div
+        class="ficha-na-mesa absolute inset-0"
+        (animate.enter)="cardEnter($event)"
+        (animate.leave)="cardLeave($event)"
+      >
+        <div
+          class="relative size-full cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.3,1.2,0.5,1)] transform-3d motion-reduce:transition-none"
+          [class.rotate-y-180]="flipped()"
+          (click)="flipFromCard($event)"
+        >
+          <!-- Frente: palavra em inglês -->
+          <div
+            class="panel absolute inset-0 flex flex-col backface-hidden"
+            data-face="front"
+            [attr.aria-hidden]="flipped()"
+            [attr.inert]="flipped() ? '' : null"
+          >
+            <span class="tape [--tape:var(--color-tape-blue)]" aria-hidden="true"></span>
+            <div
+              class="flex h-12 shrink-0 items-end justify-between rounded-t-panel border-b-2 border-margin-500 bg-card px-5 pb-1"
+            >
+              <span class="hand text-xl text-muted">inglês</span>
+              <span class="text-sm font-bold text-muted tabular-nums" aria-hidden="true">
+                {{ (card.position + 1).toString().padStart(2, '0') }}
+              </span>
+            </div>
+            <div
+              class="flex flex-1 flex-col items-center justify-center gap-3 px-6 pb-12 text-center"
+            >
+              @if (pictogram(); as icon) {
+                <img [src]="icon" alt="" width="112" height="112" class="size-24 sm:size-28" />
+              }
+              <h2
+                class="text-4xl font-black tracking-tight break-words text-pen-600 sm:text-5xl"
+                lang="en"
+              >
+                {{ word.word }}
+              </h2>
+              @if (pronunciation.supported) {
+                <button
+                  type="button"
+                  class="btn-secondary text-sm"
+                  (click)="pronunciation.speak(word.word)"
+                >
+                  <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M10.5 3.75a.75.75 0 0 0-1.264-.546L5.203 7H2.667a.75.75 0 0 0-.7.48A6.985 6.985 0 0 0 1.5 10c0 .887.165 1.737.468 2.52.111.29.39.48.7.48h2.535l4.033 3.796a.75.75 0 0 0 1.264-.546V3.75ZM16.45 15.657a.75.75 0 0 1-1.06-1.06 6.5 6.5 0 0 0 0-9.193.75.75 0 1 1 1.06-1.061 8 8 0 0 1 0 11.314ZM14.329 13.536a.75.75 0 0 1-1.06-1.061 3.5 3.5 0 0 0 0-4.95.75.75 0 1 1 1.06-1.06 5 5 0 0 1 0 7.07Z"
+                    />
+                  </svg>
+                  Ouvir<span class="sr-only">
+                    <span lang="en">{{ word.word }}</span></span
+                  >
+                </button>
+              }
+            </div>
+            <p
+              class="hand absolute inset-x-0 bottom-3 text-center text-xl text-margin-700"
+              aria-hidden="true"
+            >
+              toque pra virar ↻
+            </p>
+          </div>
+
+          <!-- Verso: o que se anotou sobre a palavra (tradução, significado e exemplo) -->
+          <div
+            class="panel absolute inset-0 flex rotate-y-180 flex-col backface-hidden"
+            data-face="back"
+            [attr.aria-hidden]="!flipped()"
+            [attr.inert]="flipped() ? null : ''"
+          >
+            <span class="tape [--tape:var(--color-tape-blue)]" aria-hidden="true"></span>
+            <div
+              class="flex h-12 shrink-0 items-end justify-between gap-3 border-b-2 border-margin-500 px-5 pb-1"
+            >
+              <span class="hand text-xl text-muted">português</span>
+              <span class="hand truncate pr-1 text-2xl leading-none text-pen-600" lang="en">{{
+                word.word
+              }}</span>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto px-6 pt-7 pb-7">
+              <app-word-notes [word]="word" [large]="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="mt-6 flex items-center justify-between gap-3">
+    <button type="button" class="btn-icon size-12" [disabled]="isFirst()" (click)="previous()">
+      <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      <span class="sr-only">Ficha anterior</span>
+    </button>
+    <!-- Na tela, o aviso da ficha basta; o botão aparece só no foco do teclado (a ficha não recebe foco). -->
+    <button type="button" class="btn-secondary not-focus-visible:sr-only" (click)="flip()">
+      <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      {{ flipped() ? 'Ver a palavra' : 'Virar a ficha' }}
+    </button>
+    <button type="button" class="btn-icon size-12" [disabled]="isLast()" (click)="next()">
+      <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      <span class="sr-only">Próxima ficha</span>
+    </button>
+  </div>
+
+  <div class="mt-5 text-center">
+    <button type="button" class="btn-primary" (click)="done.emit()">
+      {{ doneLabel() }} <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</section>

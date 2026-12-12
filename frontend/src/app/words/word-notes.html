@@ -1,0 +1,28 @@
+@if (word().translation; as translation) {
+  <p class="note font-bold text-ink" [class]="large() ? 'top-0.5 text-[2rem]' : 'text-[1.625rem]'">
+    <span class="mr-1.5 text-[0.8em] text-margin-500" aria-hidden="true">→</span>{{ translation }}
+  </p>
+}
+<!-- Cada anotação pula uma linha da pauta: mt-7 = 28px, a altura da linha. -->
+<p class="note mt-7 text-muted" [class]="large() ? 'text-[1.5rem]' : 'text-[1.375rem]'">
+  <span aria-hidden="true">= </span>{{ word().description }}
+</p>
+<p class="note mt-7 text-ink" [class]="large() ? 'text-[1.5rem]' : 'text-[1.375rem]'">
+  <span class="font-bold text-margin-700">ex.: </span>
+  <!-- prettier-ignore -->
+  <q lang="en" data-testid="example">@for (part of exampleParts(); track $index) {@if (part.match) {<mark class="highlight">{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}</q>
+  @if (pronunciation.supported) {
+    <button
+      type="button"
+      class="btn-icon ml-0.5 size-7 align-top"
+      (click)="pronunciation.speak(word().useCase)"
+    >
+      <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          d="M10.5 3.75a.75.75 0 0 0-1.264-.546L5.203 7H2.667a.75.75 0 0 0-.7.48A6.985 6.985 0 0 0 1.5 10c0 .887.165 1.737.468 2.52.111.29.39.48.7.48h2.535l4.033 3.796a.75.75 0 0 0 1.264-.546V3.75ZM16.45 15.657a.75.75 0 0 1-1.06-1.06 6.5 6.5 0 0 0 0-9.193.75.75 0 1 1 1.06-1.061 8 8 0 0 1 0 11.314ZM14.329 13.536a.75.75 0 0 1-1.06-1.061 3.5 3.5 0 0 0 0-4.95.75.75 0 1 1 1.06-1.06 5 5 0 0 1 0 7.07Z"
+        />
+      </svg>
+      <span class="sr-only">Ouvir a frase</span>
+    </button>
+  }
+</p>

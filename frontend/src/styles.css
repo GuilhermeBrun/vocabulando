@@ -1,20 +1,36 @@
 @import 'tailwindcss';
 
 /*
- * Identidade "fichas de estudo": papel creme, tinta azul-marinho, azul de caneta nas ações,
- * vermelho da linha de margem das fichas e amarelo marca-texto para destaque.
+ * Identidade "caderno": a página é uma folha pautada com margem vermelha e o conteúdo é escrito
+ * direto nela, como num livro. Sem caixas: só as cartas do jogo e a ficha de estudo são papel solto.
+ * Tinta azul-marinho no texto, azul de caneta e letra de mão (Caveat) nas anotações, amarelo
+ * marca-texto para destaque.
  *
  * Regras de consistência:
- * - raio de 12px (rounded-xl) em controles e cartas; 20px (rounded-panel) em painéis;
- * - sombra de 4px só no que é clicável; borda sempre de 2px;
- * - uma família de fonte (Nunito); rótulos em letra normal, nunca em caixa alta.
- * Pares de contraste conferidos (WCAG AA).
+ * - o que é clicável é texto ou ícone na página; ao passar o mouse, tocar ou focar pelo teclado, uma
+ *   caneta circula o item (vermelha no mouse e no toque, azul no foco do teclado);
+ * - ação principal em letra de mão com marca-texto; as outras em texto sublinhado;
+ * - letra de mão só em anotações curtas e na ação principal, nunca em texto que precisa ser lido
+ *   com atenção; o resto em Nunito, com rótulos em letra normal (nunca caixa alta).
+ * Pares de contraste conferidos (WCAG AA), nos dois temas.
+ * Tema escuro ("caderno à noite"): html[data-theme='dark'] troca só os tokens de cor (bloco no
+ * @layer base); quem escolhe é o ColorTheme, e o index.html aplica a escolha antes da página
+ * aparecer.
  */
 @theme {
   --font-sans: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
 
-  --color-paper: #f7f4ec;
-  --color-card: #fffefa;
+  --color-paper: #fffdf6;
+  --color-card: #ffffff;
+  /* Pauta e margem da folha do caderno. */
+  --color-line: #dfe7f6;
+  --color-margin-line: #f1b3b3;
+  /* Fitas adesivas (translúcidas). */
+  --color-tape-yellow: rgb(255 207 58 / 0.72);
+  --color-tape-blue: rgb(120 190 255 / 0.62);
+  --color-tape-green: rgb(120 205 150 / 0.62);
+  --color-tape-pink: rgb(255 150 160 / 0.6);
   --color-ink: #1d2b4f;
   --color-muted: #5b6378;
   --color-rule: #e5dfd0;
@@ -38,7 +54,7 @@
   --color-leaf-600: #2e8b57;
   --color-leaf-700: #23704a;
 
-  --radius-panel: 1.25rem;
+  --radius-panel: 0.375rem;
 
   --animate-pop: pop 400ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
   --animate-shake: shake 380ms ease-in-out;
@@ -49,6 +65,31 @@
   --animate-star: star 500ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-unlock: unlock 700ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
   --animate-toast: toast 1300ms ease-out forwards;
+  --animate-slide-in: slide-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+  --animate-correct: correct 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  /* Pergunta do quiz chegando de lado. */
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(28px) rotate(2deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Resposta certa no quiz: um pulo curto. */
+  @keyframes correct {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.05);
+    }
+  }
 
   /* Cartas chegando ao tabuleiro, uma a uma. */
   @keyframes deal {
@@ -171,65 +212,713 @@
     color-scheme: light;
   }
 
-  /* Troca de tela com a View Transitions API: a tela antiga sobe e some, a nova sobe e aparece. */
+  /*
+   * Caderno à noite: folha azul-escura com pauta discreta, tinta clara, caneta azul-clara,
+   * marca-texto dourado (escuro o bastante para a letra clara por cima) e caneta vermelha clara.
+   */
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --color-paper: #161b26;
+    --color-card: #1f2635;
+    --color-line: #232c40;
+    --color-margin-line: #5c2a33;
+    --color-tape-yellow: rgb(255 207 58 / 0.45);
+    --color-tape-blue: rgb(120 190 255 / 0.4);
+    --color-tape-green: rgb(120 205 150 / 0.4);
+    --color-tape-pink: rgb(255 150 160 / 0.4);
+    --color-ink: #e6eaf3;
+    --color-muted: #a2abbf;
+    --color-rule: #2b3346;
+    --color-rule-strong: #4b556c;
+    --color-pen-50: #1b2440;
+    --color-pen-100: #283352;
+    --color-pen-500: #8aa6ff;
+    --color-pen-600: #9fb6ff;
+    --color-pen-700: #bccbff;
+    --color-margin-50: #3a1e25;
+    --color-margin-500: #ff7a7a;
+    --color-margin-700: #ff9b9b;
+    --color-marker-100: #3b3218;
+    --color-marker-400: #9a7410;
+    --color-marker-800: #f0cb5a;
+    --color-leaf-50: #15301f;
+    --color-leaf-600: #52c785;
+    --color-leaf-700: #74d6a0;
+  }
+
+  /*
+   * Troca de tela: vira a folha do caderno (View Transitions API), com a lombada à esquerda.
+   * Avançando, o canto direito da folha atual levanta, a folha dobra e a dobra corre para a
+   * esquerda, mostrando o verso da folha e a próxima por baixo. Voltando (html[data-turn='back']),
+   * a folha anterior volta da esquerda e se desdobra por cima da atual.
+   * Só recortes (clip-path): a folha que vira mostra o que fica antes da borda solta, a de baixo o
+   * que fica depois da dobra, e o vão entre as duas é o verso, pintado no fundo do par de imagens.
+   * As três animações usam os mesmos quadros-chave e tempo linear para andar juntas; a aceleração
+   * está nos próprios quadros (gerados por script, ease-in-out).
+   */
+  ::view-transition-image-pair(root) {
+    /*
+     * O verso é o mesmo papel da folha, com a pauta na mesma altura das linhas da página
+     * (--pauta-y, acertado pela rolagem em app.ts). Só a curva da dobra ganha uma sombra leve
+     * perto do vinco e da borda solta e um brilho no meio.
+     */
+    --verso-sombra: 29 43 79;
+    --verso-sombra-vinco: 0.12;
+    --verso-sombra-borda: 0.06;
+    --verso-brilho: rgb(255 255 255 / 0.55);
+    --ao-longo: calc(var(--vinco) - var(--borda));
+    background-color: var(--color-paper);
+    /* A pauta vai por cima do sombreado, para o brilho do meio não apagar as linhas. */
+    background-image:
+      linear-gradient(transparent 27px, var(--color-line) 27px),
+      linear-gradient(
+        var(--giro),
+        rgb(var(--verso-sombra) / var(--verso-sombra-borda)) var(--borda),
+        rgb(var(--verso-sombra) / 0) calc(var(--borda) + var(--ao-longo) * 0.12),
+        var(--verso-brilho) calc(var(--borda) + var(--ao-longo) * 0.45),
+        rgb(var(--verso-sombra) / 0) calc(var(--borda) + var(--ao-longo) * 0.82),
+        rgb(var(--verso-sombra) / var(--verso-sombra-vinco)) var(--vinco)
+      );
+    background-size:
+      auto 28px,
+      auto;
+    background-position:
+      0 var(--pauta-y, 0px),
+      0 0;
+    animation: verso-da-folha 720ms linear both;
+  }
+
+  html[data-theme='dark']::view-transition-image-pair(root) {
+    --verso-sombra: 0 0 0;
+    --verso-sombra-vinco: 0.4;
+    --verso-sombra-borda: 0.25;
+    --verso-brilho: rgb(255 255 255 / 0.05);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation-duration: 720ms;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
   ::view-transition-old(root) {
-    animation: 160ms ease-in both tela-sai;
+    animation-name: folha-vai;
   }
 
   ::view-transition-new(root) {
-    animation: 240ms ease-out both tela-entra;
+    animation-name: folha-de-baixo;
   }
 
-  @keyframes tela-sai {
-    to {
-      opacity: 0;
-      transform: translateY(-8px);
+  html[data-turn='back']::view-transition-old(root) {
+    animation-name: folha-de-baixo;
+    animation-direction: reverse;
+  }
+
+  html[data-turn='back']::view-transition-new(root) {
+    animation-name: folha-vai;
+    animation-direction: reverse;
+  }
+
+  html[data-turn='back']::view-transition-image-pair(root) {
+    animation-direction: reverse;
+  }
+
+  @keyframes folha-vai {
+    0% {
+      clip-path: polygon(0 0, 100% 0%, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 100% 100%, 0 100%);
+    }
+    10% {
+      clip-path: polygon(
+        0 0,
+        calc(99.2% + 0.138vh) -0.001vw,
+        calc(99.2% + 0.069vh - 0.028vw) calc(25% - 0.001vw),
+        calc(99.2% - 0.038vw) calc(50% - 0.001vw),
+        calc(99.2% - 0.069vh - 0.028vw) calc(75% - 0.001vw),
+        calc(99.2% - 0.138vh) calc(100% - 0.001vw),
+        calc(99.6% - 0.069vh) 100%,
+        0 100%
+      );
+    }
+    20% {
+      clip-path: polygon(
+        0 0,
+        calc(93.6% + 1.104vh) -0.071vw,
+        calc(93.6% + 0.552vh - 0.226vw) calc(25% - 0.071vw),
+        calc(93.6% - 0.301vw) calc(50% - 0.071vw),
+        calc(93.6% - 0.552vh - 0.226vw) calc(75% - 0.071vw),
+        calc(93.6% - 1.104vh) calc(100% - 0.071vw),
+        calc(96.8% - 0.552vh) 100%,
+        0 100%
+      );
+    }
+    30% {
+      clip-path: polygon(
+        0 0,
+        calc(78.4% + 3.661vh) -0.791vw,
+        calc(78.4% + 1.831vh - 0.749vw) calc(25% - 0.791vw),
+        calc(78.4% - 0.998vw) calc(50% - 0.791vw),
+        calc(78.4% - 1.831vh - 0.749vw) calc(75% - 0.791vw),
+        calc(78.4% - 3.661vh) calc(100% - 0.791vw),
+        calc(89.2% - 1.831vh) 100%,
+        0 100%
+      );
+    }
+    40% {
+      clip-path: polygon(
+        0 0,
+        calc(48.8% + 7.923vh) -4.057vw,
+        calc(48.8% + 3.962vh - 1.621vw) calc(25% - 4.057vw),
+        calc(48.8% - 2.161vw) calc(50% - 4.057vw),
+        calc(48.8% - 3.962vh - 1.621vw) calc(75% - 4.057vw),
+        calc(48.8% - 7.923vh) calc(100% - 4.057vw),
+        calc(74.4% - 3.962vh) 100%,
+        0 100%
+      );
+    }
+    50% {
+      clip-path: polygon(
+        0 0,
+        11vh -11vw,
+        calc(5.5vh - 2.25vw) calc(25% - 11vw),
+        -3vw calc(50% - 11vw),
+        calc(-5.5vh - 2.25vw) calc(75% - 11vw),
+        -11vh calc(100% - 11vw),
+        calc(50% - 5.5vh) 100%,
+        0 100%
+      );
+    }
+    60% {
+      clip-path: polygon(
+        0 0,
+        calc(-48.8% + 7.923vh) -11.79vw,
+        calc(-48.8% + 3.962vh - 1.621vw) calc(25% - 11.79vw),
+        calc(-48.8% - 2.161vw) calc(50% - 11.79vw),
+        calc(-48.8% - 3.962vh - 1.621vw) calc(75% - 11.79vw),
+        calc(-48.8% - 7.923vh) calc(100% - 11.79vw),
+        calc(25.6% - 3.962vh) 100%,
+        0 100%
+      );
+    }
+    70% {
+      clip-path: polygon(
+        0 0,
+        calc(-78.4% + 3.661vh) -6.531vw,
+        calc(-78.4% + 1.831vh - 0.749vw) calc(25% - 6.531vw),
+        calc(-78.4% - 0.998vw) calc(50% - 6.531vw),
+        calc(-78.4% - 1.831vh - 0.749vw) calc(75% - 6.531vw),
+        calc(-78.4% - 3.661vh) calc(100% - 6.531vw),
+        calc(10.8% - 1.831vh) 100%,
+        0 100%
+      );
+    }
+    80% {
+      clip-path: polygon(
+        0 0,
+        calc(-93.6% + 1.104vh) -2.137vw,
+        calc(-93.6% + 0.552vh - 0.226vw) calc(25% - 2.137vw),
+        calc(-93.6% - 0.301vw) calc(50% - 2.137vw),
+        calc(-93.6% - 0.552vh - 0.226vw) calc(75% - 2.137vw),
+        calc(-93.6% - 1.104vh) calc(100% - 2.137vw),
+        calc(3.2% - 0.552vh) 100%,
+        0 100%
+      );
+    }
+    90% {
+      clip-path: polygon(
+        0 0,
+        calc(-99.2% + 0.138vh) -0.275vw,
+        calc(-99.2% + 0.069vh - 0.028vw) calc(25% - 0.275vw),
+        calc(-99.2% - 0.038vw) calc(50% - 0.275vw),
+        calc(-99.2% - 0.069vh - 0.028vw) calc(75% - 0.275vw),
+        calc(-99.2% - 0.138vh) calc(100% - 0.275vw),
+        calc(0.4% - 0.069vh) 100%,
+        0 100%
+      );
+    }
+    100% {
+      clip-path: polygon(
+        0 0,
+        -100% 0%,
+        -100% 25%,
+        -100% 50%,
+        -100% 75%,
+        -100% 100%,
+        0% 100%,
+        0 100%
+      );
     }
   }
 
-  @keyframes tela-entra {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
+  @keyframes folha-de-baixo {
+    0% {
+      clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+      filter: brightness(0.97);
+    }
+    10% {
+      clip-path: polygon(calc(99.6% + 0.069vh) 0, 100% 0, 100% 100%, calc(99.6% - 0.069vh) 100%);
+      filter: brightness(0.97);
+    }
+    20% {
+      clip-path: polygon(calc(96.8% + 0.552vh) 0, 100% 0, 100% 100%, calc(96.8% - 0.552vh) 100%);
+      filter: brightness(0.971);
+    }
+    30% {
+      clip-path: polygon(calc(89.2% + 1.831vh) 0, 100% 0, 100% 100%, calc(89.2% - 1.831vh) 100%);
+      filter: brightness(0.973);
+    }
+    40% {
+      clip-path: polygon(calc(74.4% + 3.962vh) 0, 100% 0, 100% 100%, calc(74.4% - 3.962vh) 100%);
+      filter: brightness(0.978);
+    }
+    50% {
+      clip-path: polygon(calc(50% + 5.5vh) 0, 100% 0, 100% 100%, calc(50% - 5.5vh) 100%);
+      filter: brightness(0.985);
+    }
+    60% {
+      clip-path: polygon(calc(25.6% + 3.962vh) 0, 100% 0, 100% 100%, calc(25.6% - 3.962vh) 100%);
+      filter: brightness(0.992);
+    }
+    70% {
+      clip-path: polygon(calc(10.8% + 1.831vh) 0, 100% 0, 100% 100%, calc(10.8% - 1.831vh) 100%);
+      filter: brightness(0.997);
+    }
+    80% {
+      clip-path: polygon(calc(3.2% + 0.552vh) 0, 100% 0, 100% 100%, calc(3.2% - 0.552vh) 100%);
+      filter: brightness(0.999);
+    }
+    90% {
+      clip-path: polygon(calc(0.4% + 0.069vh) 0, 100% 0, 100% 100%, calc(0.4% - 0.069vh) 100%);
+      filter: brightness(1);
+    }
+    100% {
+      clip-path: polygon(0% 0, 100% 0, 100% 100%, 0% 100%);
+      filter: brightness(1);
+    }
+  }
+
+  @keyframes verso-da-folha {
+    0% {
+      --giro: 90deg;
+      --borda: 100vw;
+      --vinco: 100vw;
+    }
+    10% {
+      --giro: 90.08deg;
+      --borda: calc(0.069vh + 99.162vw);
+      --vinco: calc(0.069vh + 99.6vw);
+    }
+    20% {
+      --giro: 90.63deg;
+      --borda: calc(0.552vh + 93.293vw);
+      --vinco: calc(0.552vh + 96.794vw);
+    }
+    30% {
+      --giro: 92.1deg;
+      --borda: calc(1.829vh + 77.349vw);
+      --vinco: calc(1.829vh + 89.14vw);
+    }
+    40% {
+      --giro: 94.53deg;
+      --borda: calc(3.949vh + 46.487vw);
+      --vinco: calc(3.949vh + 74.168vw);
+    }
+    50% {
+      --giro: 96.28deg;
+      --borda: calc(5.467vh - 3vw);
+      --vinco: calc(5.467vh + 49.7vw);
+    }
+    60% {
+      --giro: 94.53deg;
+      --borda: calc(3.949vh - 50.808vw);
+      --vinco: calc(3.949vh + 25.52vw);
+    }
+    70% {
+      --giro: 92.1deg;
+      --borda: calc(1.829vh - 79.346vw);
+      --vinco: calc(1.829vh + 10.793vw);
+    }
+    80% {
+      --giro: 90.63deg;
+      --borda: calc(0.552vh - 93.895vw);
+      --vinco: calc(0.552vh + 3.2vw);
+    }
+    90% {
+      --giro: 90.08deg;
+      --borda: calc(0.069vh - 99.238vw);
+      --vinco: calc(0.069vh + 0.4vw);
+    }
+    100% {
+      --giro: 90deg;
+      --borda: -100vw;
+      --vinco: 0vw;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-image-pair(root),
     ::view-transition-old(root),
     ::view-transition-new(root) {
-      animation: none;
+      animation: none !important;
     }
   }
 
+  /*
+   * Folha do caderno: pauta azul a cada 28px e a linha vermelha da margem, que acompanha a coluna
+   * de conteúdo (max-w-6xl) no desktop e fica colada à esquerda no celular.
+   */
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    --margin-x: max(0.875rem, calc(50% - 37.5rem));
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent calc(var(--margin-x) - 1px),
+        var(--color-margin-line) calc(var(--margin-x) - 1px),
+        var(--color-margin-line) calc(var(--margin-x) + 1px),
+        transparent calc(var(--margin-x) + 1px)
+      ),
+      linear-gradient(transparent 27px, var(--color-line) 27px);
+    background-size:
+      100% 100%,
+      100% 28px;
   }
 }
 
+/*
+ * Virada de página: ângulo da dobra e onde ficam a borda solta e o vinco ao longo do gradiente do
+ * verso. Registradas para que o navegador as anime quadro a quadro.
+ */
+@property --giro {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 90deg;
+}
+
+@property --borda {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --vinco {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Quanto do círculo de caneta já foi desenhado (animado no hover e no foco). */
+@property --draw {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 @layer components {
-  /* Botões "físicos": a sombra de 4px some ao pressionar. */
+  /* Ação principal: letra de mão com um risco de marca-texto. */
   .btn-primary {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-pen-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_4px_0_var(--color-pen-700)] transition-[translate,box-shadow,background-color] duration-100 hover:bg-pen-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pen-500 active:translate-y-1 active:shadow-none;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 px-2 font-hand text-[1.75rem] leading-none font-bold text-ink active:translate-y-px;
   }
 
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: 0.25rem;
+    bottom: 0.7rem;
+    left: 0.25rem;
+    height: 0.42em;
+    border-radius: 2px;
+    background-color: var(--color-marker-400);
+    rotate: -1deg;
+    pointer-events: none;
+  }
+
+  /* Ação secundária: só o texto em negrito; o círculo de caneta aparece no hover, toque e foco. */
   .btn-secondary {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-rule-strong bg-card px-6 py-3 text-base font-extrabold text-pen-700 shadow-[0_4px_0_var(--color-rule-strong)] transition-[translate,box-shadow,background-color] duration-100 hover:bg-pen-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pen-500 active:translate-y-1 active:shadow-none;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 px-1 text-base font-extrabold text-ink active:translate-y-px disabled:cursor-default;
   }
 
-  /* Botão só com ícone (sempre com nome acessível no aria-label ou em texto sr-only). */
+  /* Ação só com ícone (sempre com nome acessível no aria-label ou em texto sr-only). */
   .btn-icon {
-    @apply inline-grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl border-2 border-rule-strong bg-card text-pen-600 shadow-[0_4px_0_var(--color-rule-strong)] transition-[translate,box-shadow,background-color] duration-100 hover:bg-pen-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pen-500 active:translate-y-1 active:shadow-none;
+    @apply inline-grid size-11 shrink-0 place-items-center rounded-full text-ink active:translate-y-px disabled:cursor-not-allowed disabled:opacity-35;
+    --pen-inset: 0.05rem;
   }
 
-  /* Painel estático (sem sombra: não é clicável). */
+  /*
+   * Círculo de caneta: toda ação ganha um traço à mão em volta, desenhado no hover, no toque e no
+   * foco do teclado (azul, para o foco nunca sumir). [data-circled] deixa o círculo sempre visível
+   * (o nível atual, a resposta certa do quiz). Use .pen-target em ações com layout próprio.
+   * Para circular só um pedaço da ação (a letra da alternativa do quiz), o botão leva .pen-group
+   * e o pedaço leva .pen-mark: o botão continua sendo o alvo, e o traço vai em volta do pedaço.
+   */
+  .btn-primary,
+  .btn-secondary,
+  .btn-icon,
+  .pen-target,
+  .pen-group,
+  .pen-mark {
+    position: relative;
+    isolation: isolate;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-primary::after,
+  .btn-secondary::after,
+  .btn-icon::after,
+  .pen-target::after,
+  .pen-mark::after {
+    content: '';
+    position: absolute;
+    inset: var(--pen-inset, -0.3rem -0.65rem);
+    border: 2.5px solid var(--pen-color, var(--color-margin-500));
+    /*
+     * Sempre a mesma volta oval, meio torta, como quem circula à mão: não acompanha o formato do
+     * conteúdo e pode passar um pouco por cima dele.
+     */
+    border-radius: 52% 46% 55% 47% / 55% 50% 52% 48%;
+    rotate: -1.2deg;
+    pointer-events: none;
+    mask: conic-gradient(from 200deg, #000 var(--draw), transparent 0);
+    transition: --draw 380ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover::after,
+    .btn-secondary:hover:not(:disabled)::after,
+    .btn-icon:hover:not(:disabled)::after,
+    .pen-target:hover:not(:disabled)::after,
+    .pen-group:hover:not(:disabled) .pen-mark::after {
+      --draw: 361deg;
+    }
+  }
+
+  .btn-primary:active::after,
+  .btn-secondary:active:not(:disabled)::after,
+  .btn-icon:active:not(:disabled)::after,
+  .pen-target:active:not(:disabled)::after,
+  .pen-group:active:not(:disabled) .pen-mark::after,
+  [data-circled]::after,
+  [data-circled] .pen-mark::after {
+    --draw: 361deg;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-icon:focus-visible,
+  .pen-target:focus-visible,
+  .pen-group:focus-visible {
+    outline: none;
+  }
+
+  .btn-primary:focus-visible::after,
+  .btn-secondary:focus-visible::after,
+  .btn-icon:focus-visible::after,
+  .pen-target:focus-visible::after,
+  .pen-group:focus-visible .pen-mark::after {
+    --draw: 361deg;
+    border-color: var(--color-pen-500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary::after,
+    .btn-secondary::after,
+    .btn-icon::after,
+    .pen-target::after,
+    .pen-mark::after {
+      transition: none;
+    }
+  }
+
+  /*
+   * Monte de fichas de estudo (study-deck): as próximas ficam embaixo da atual, um pouco tortas,
+   * e passam como cartões de verdade. A ficha que sobe do monte parte da posição da primeira.
+   */
+  .ficha-monte-1 {
+    translate: 0 0.5rem;
+    rotate: 1.2deg;
+  }
+
+  .ficha-monte-2 {
+    translate: 0 0.875rem;
+    rotate: -1.5deg;
+  }
+
+  /* A ficha atual fica sobre o monte; a que sai para a esquerda passa por cima da próxima, e a
+     que desce para o monte fica embaixo da que volta. */
+  .ficha-na-mesa {
+    z-index: 10;
+  }
+
+  .ficha-na-mesa.ficha-sai {
+    z-index: 20;
+  }
+
+  .ficha-na-mesa.ficha-desce {
+    z-index: 5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Avançando: a ficha de cima é puxada para a esquerda e sai da mesa… */
+    .ficha-sai {
+      animation: ficha-sai 440ms cubic-bezier(0.45, 0, 0.75, 0.45) both;
+    }
+
+    /* …e a próxima sobe do monte. */
+    .ficha-sobe {
+      animation: ficha-sobe 440ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+
+    /* Voltando: a anterior volta da esquerda por cima… */
+    .ficha-volta {
+      animation: ficha-volta 440ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+    }
+
+    /* …e a atual desce para o monte. */
+    .ficha-desce {
+      animation: ficha-desce 440ms cubic-bezier(0.3, 0, 0.3, 1) both;
+    }
+  }
+
+  @keyframes ficha-sai {
+    65% {
+      opacity: 1;
+    }
+    to {
+      translate: -115% -0.75rem;
+      rotate: -10deg;
+      opacity: 0;
+    }
+  }
+
+  @keyframes ficha-sobe {
+    from {
+      translate: 0 0.5rem;
+      rotate: 1.2deg;
+    }
+  }
+
+  @keyframes ficha-volta {
+    from {
+      translate: -115% -0.75rem;
+      rotate: -10deg;
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ficha-desce {
+    to {
+      translate: 0 0.5rem;
+      rotate: 1.2deg;
+    }
+  }
+
+  /* Papel solto sobre o caderno: só a ficha de estudo. */
   .panel {
-    @apply rounded-panel border-2 border-rule bg-card;
+    @apply rounded-panel bg-card;
+    box-shadow:
+      0 1px 0 rgb(29 43 79 / 0.06),
+      0 8px 20px rgb(29 43 79 / 0.1);
   }
 
-  /* Verso das cartas: azul de caneta, com a mesma sombra de 4px dos botões. */
+  html[data-theme='dark'] .panel {
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.35),
+      0 10px 24px rgb(0 0 0 / 0.4);
+  }
+
+  /*
+   * No escuro, os pictogramas (contorno preto) ganham uma borda clara de adesivo para não sumirem
+   * no papel escuro.
+   */
+  html[data-theme='dark'] img[src^='pictogramas/'] {
+    filter: drop-shadow(0 0 0.6px #f4f1e8) drop-shadow(0 0 0.6px #f4f1e8)
+      drop-shadow(0 0 0.6px #f4f1e8);
+  }
+
+  /* Fita adesiva no alto de uma ficha. Decorativa: sempre com aria-hidden. */
+  .tape {
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.35rem;
+    translate: -50% 0;
+    rotate: -3deg;
+    background-color: var(--tape, var(--color-tape-yellow));
+    pointer-events: none;
+  }
+
+  /* Anotação em letra de mão. */
+  .hand {
+    font-family: var(--font-hand);
+    font-weight: 700;
+  }
+
+  /*
+   * Anotação à mão: cada linha tem a altura da pauta (28px) e desce 5px para a letra pousar na
+   * linha. Para cair nas linhas da folha, o bloco precisa começar numa linha da pauta (diretiva
+   * appOnLines). Nas fichas de estudo, que são cartões sem pauta, mantém o mesmo ritmo de linha.
+   */
+  .note {
+    position: relative;
+    top: 5px;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    line-height: 28px;
+  }
+
+  /* Sublinhado à mão, levemente ondulado, na cor do texto. */
+  .hand-underline {
+    position: relative;
+  }
+
+  .hand-underline::after {
+    content: '';
+    position: absolute;
+    right: -0.375rem;
+    bottom: -0.2rem;
+    left: -0.125rem;
+    height: 0.5rem;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'><path d='M1 5 C 20 2, 45 7, 70 4 S 95 3, 99 5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>")
+      center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  /* Marca-texto passado por cima da palavra, só na metade de baixo, como à mão. */
+  .highlight {
+    padding-inline: 0.125rem;
+    background: linear-gradient(transparent 45%, var(--color-marker-400) 45% 92%, transparent 92%);
+    color: inherit;
+  }
+
+  /* Pauta dentro da frente das cartas do jogo da memória. */
+  .ruled {
+    background-image: linear-gradient(transparent 27px, var(--color-pen-100) 27px);
+    background-size: 100% 28px;
+  }
+
+  /* Verso das cartas: ficha azul quadriculada. */
   .card-back {
     background-color: var(--color-pen-500);
-    box-shadow: 0 4px 0 var(--color-pen-700);
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.13) 1px, transparent 1px);
+    background-size: 14px 14px;
+    box-shadow: 0 3px 0 var(--color-pen-700);
+  }
+
+  /* O verso das cartas continua no azul do tema claro (a caneta clara do escuro desbotaria). */
+  html[data-theme='dark'] .card-back {
+    background-color: #2f5bd3;
+    box-shadow: 0 3px 0 #1c3a8c;
   }
 
   /* Rótulo e valor: um só estilo de estatística em todas as telas. */
