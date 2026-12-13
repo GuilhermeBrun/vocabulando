@@ -4,10 +4,12 @@ A API fica nesta pasta (`backend/`). Ela decide quais palavras o jogo usa e cuid
 
 ## O que fazer
 
-- [ ] Criar a API nesta pasta. Dá para partir do BFF da aula ([jaisonschmidt/fiap-bff](https://github.com/jaisonschmidt/fiap-bff), Node + OpenAI).
-- [ ] Implementar `GET /ask` exatamente como no [contrato](#contrato-get-ask).
-- [ ] Liberar o [CORS](#cors) para o front.
-- [ ] Guardar a chave da OpenAI (ou de outro serviço) em variável de ambiente, nunca no código nem em commit. `.env` e `.env.*` já estão no `.gitignore` da raiz.
+- [x] Criar a API nesta pasta em Node.js + OpenAI.
+- [x] Implementar `GET /ask` exatamente como no [contrato](#contrato-get-ask).
+- [x] Liberar o [CORS](#cors) para o front.
+- [x] Guardar a chave da OpenAI em variável de ambiente, nunca no código nem em commit. `.env` e `.env.*` já estão no `.gitignore` da raiz.
+- [x] Disponibilizar health check em `/health` e documentação Swagger em `/api-docs`.
+- [x] Validar os endpoints automaticamente com `npm test`.
 - [ ] Publicar a API (Render ou outro serviço) e passar no [checklist de aceite](#checklist-de-aceite).
 - [ ] Ligar o front, num PR:
   - em [`frontend/src/environments/environment.ts`](../frontend/src/environments/environment.ts), preencher `apiBaseUrl` com a URL da API (sem barra no final) e trocar `useMock` para `false`;
@@ -22,7 +24,7 @@ A API fica nesta pasta (`backend/`). Ela decide quais palavras o jogo usa e cuid
 GET {apiBaseUrl}/ask?quantidade=N
 ```
 
-- `quantidade`: quantas palavras o nível precisa, uma por par. Hoje o front pede 2, 3, 4 ou 5 (níveis 1 a 4).
+- `quantidade`: quantas palavras o nível precisa, uma por par. A API aceita de 2 a 10; atualmente o front pede 2, 3, 4 ou 5 (níveis 1 a 4).
 - Sem corpo, sem autenticação e sem cabeçalhos especiais. É um GET simples, que não dispara preflight de CORS.
 - O front espera até **60 s** pela resposta. Depois de 5 s, avisa a pessoa de que a API pode estar acordando (hospedagem gratuita costuma dormir quando fica parada).
 
@@ -110,7 +112,7 @@ curl -i "https://URL-DA-API/ask?quantidade=3"    # 200, JSON, array com 3 palavr
 curl -i "https://URL-DA-API/ask?quantidade=abc"  # 400 com { "error": "..." }
 ```
 
-- [ ] `200` com `Content-Type: application/json` e um array com exatamente N itens, para N de 2 a 5.
+- [ ] `200` com `Content-Type: application/json` e um array com exatamente N itens, para N de 2 a 10.
 - [ ] Todos os itens com `word`, `translation`, `description` e `useCase` preenchidos, sem `word` nem significado repetidos.
 - [ ] Cada `useCase` contém a própria `word`.
 - [ ] Erros com status certo e `{ "error": "..." }`.
