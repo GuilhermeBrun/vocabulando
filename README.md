@@ -184,6 +184,8 @@ A API fica em [`backend/`](./backend) e é dona dos dados e das regras de vocabu
 
 Os testes do front leem esse exemplo e conferem que o banco local segue o mesmo formato. Se o formato mudar sem o front acompanhar, o teste falha.
 
+Para executar a API localmente, consulte o [guia de configuração do backend](./backend/README.md). A chave da OpenAI deve ser definida apenas em `backend/.env` local ou nas variáveis de ambiente do provedor de hospedagem.
+
 ## Créditos
 
 - **Sons:** [Interface Sounds](https://kenney.nl/assets/interface-sounds), de Kenney, em domínio público (CC0). Convertidos para MP3.
