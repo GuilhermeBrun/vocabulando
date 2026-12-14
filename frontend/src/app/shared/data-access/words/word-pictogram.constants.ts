@@ -1,7 +1,7 @@
 /**
- * Pictograma de cada palavra do banco local: código do emoji no OpenMoji
+ * Pictograma de palavras comuns: código do emoji no OpenMoji
  * (https://openmoji.org, CC BY-SA 4.0). Os arquivos ficam em `public/pictogramas/`.
- * Palavras sem um desenho claro ficam de fora e aparecem sem imagem.
+ * Palavras fora da lista (ou sem um desenho claro) aparecem sem imagem.
  */
 export const WORD_PICTOGRAMS: Readonly<Record<string, string>> = {
   curious: '1F9D0',

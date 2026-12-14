@@ -4,7 +4,7 @@ import { createApp } from '../src/index.js';
 import {
   cleanWords,
   WordGenerationError,
-} from '../src/services/openaiService.js';
+} from '../src/services/words.js';
 
 const validWords = [
   {

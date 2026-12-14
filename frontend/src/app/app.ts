@@ -84,10 +84,10 @@ export class App {
     this.sound.preload();
     // Indo direto para outro nível, a animação de "nível liberado" na lista perde o sentido.
     this.progress.takeJustUnlocked();
-    let answered = false;
+    // Enquanto a API responde, o "embaralhando" aparece sem transição; a folha vira quando ela responde.
+    this.screen.set({ name: 'loading', level });
     this.request = this.wordsApi.fetchWords(level.pairs).subscribe({
       next: (batch) => {
-        answered = true;
         const words = pickWords(batch, level.pairs);
         if (!words) {
           this.go({ name: 'error', level, error: WORDS_ERRORS.tooFewWords });
@@ -97,15 +97,9 @@ export class App {
         this.go({ name: 'study', level, words });
       },
       error: (error: unknown) => {
-        answered = true;
         this.go({ name: 'error', level, error: describeWordsError(error) });
       },
     });
-    // Com o mock a resposta chega na hora e a folha vira direto da tela atual para o estudo.
-    // Esperando a API, o "embaralhando" aparece sem transição e a folha vira quando ela responde.
-    if (!answered) {
-      this.screen.set({ name: 'loading', level });
-    }
   }
 
   // Embaralha as cartas com as mesmas palavras que acabaram de ser estudadas.

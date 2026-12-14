@@ -1,4 +1,3 @@
-import { MOCK_WORDS } from './mock-words.constants';
 import { pictogramFor } from './word-pictogram.utils';
 
 describe('pictogramFor', () => {
@@ -14,9 +13,5 @@ describe('pictogramFor', () => {
   it('palavra sem pictograma fica sem imagem', () => {
     expect(pictogramFor('enough')).toBeNull();
     expect(pictogramFor('serendipity')).toBeNull();
-  });
-
-  it('só "enough" fica sem pictograma no banco local', () => {
-    expect(MOCK_WORDS.filter((w) => !pictogramFor(w.word)).map((w) => w.word)).toEqual(['enough']);
   });
 });

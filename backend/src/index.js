@@ -4,7 +4,7 @@ import swaggerUi from 'swagger-ui-express';
 import { corsOptions } from './config/cors.js';
 import { swaggerSpec } from './config/swagger.js';
 import { createAskRouter } from './routes/ask.js';
-import { WordGenerationError } from './services/openaiService.js';
+import { WordGenerationError } from './services/words.js';
 
 export function createApp({ wordGenerator } = {}) {
   const app = express();

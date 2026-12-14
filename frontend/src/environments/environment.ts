@@ -4,11 +4,10 @@
  */
 export const environment = {
   /**
-   * `true`: as palavras vêm do banco local (`src/app/words/mock-words.ts`), na hora e sem rede.
-   * Quando o back do grupo estiver no ar, troque para `false` e preencha `apiBaseUrl`.
+   * URL da API de palavras, sem barra no final. Vazio: mesma origem do front. Na Vercel, `/ask`
+   * é a função de `api/ask.mjs`; no `ng serve`, o `proxy.conf.json` manda `/ask` para a API local
+   * (`http://localhost:3000`).
    */
-  useMock: true,
-  /** URL da API do grupo, sem barra no final (ex.: `https://api-do-grupo.exemplo.com`). */
   apiBaseUrl: '',
   /** Hospedagem gratuita pode levar perto de 1 minuto para acordar a API. */
   requestTimeoutMs: 60_000,

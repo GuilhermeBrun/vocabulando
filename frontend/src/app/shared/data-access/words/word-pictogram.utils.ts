@@ -2,7 +2,7 @@ import { wordKey } from '../../utils';
 import { WORD_PICTOGRAMS } from './word-pictogram.constants';
 
 /**
- * Caminho do pictograma de uma palavra do banco local.
+ * Caminho do pictograma de uma palavra.
  * @param word Palavra em inglês.
  * @returns O caminho do SVG em `public/pictogramas/`, ou `null` se a palavra não tiver um.
  */

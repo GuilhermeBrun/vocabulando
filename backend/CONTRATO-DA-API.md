@@ -4,16 +4,16 @@ A API fica nesta pasta (`backend/`). Ela decide quais palavras o jogo usa e cuid
 
 ## O que fazer
 
-- [x] Criar a API nesta pasta em Node.js + OpenAI.
+- [x] Criar a API nesta pasta em Node.js, com Claude (Anthropic) ou OpenAI, conforme a chave em `AI_API_KEY`.
 - [x] Implementar `GET /ask` exatamente como no [contrato](#contrato-get-ask).
 - [x] Liberar o [CORS](#cors) para o front.
-- [x] Guardar a chave da OpenAI em variável de ambiente, nunca no código nem em commit. `.env` e `.env.*` já estão no `.gitignore` da raiz.
+- [x] Guardar a chave da IA em variável de ambiente (`AI_API_KEY`), nunca no código nem em commit. `.env` e `.env.*` já estão no `.gitignore` da raiz (só o `.env.example` entra).
 - [x] Disponibilizar health check em `/health` e documentação Swagger em `/api-docs`.
 - [x] Validar os endpoints automaticamente com `npm test`.
-- [ ] Publicar a API (Render ou outro serviço) e passar no [checklist de aceite](#checklist-de-aceite).
-- [ ] Ligar o front, num PR:
-  - em [`frontend/src/environments/environment.ts`](../frontend/src/environments/environment.ts), preencher `apiBaseUrl` com a URL da API (sem barra no final) e trocar `useMock` para `false`;
-  - no [README](../README.md), acrescentar a linha "API publicada" na tabela de Links.
+- [x] Publicar a API na Vercel, no mesmo projeto do front: a função [`frontend/api/ask.mjs`](../frontend/api/ask.mjs) responde em `/ask`.
+- [ ] Cadastrar `AI_API_KEY` nas variáveis de ambiente do projeto na Vercel e passar no [checklist de aceite](#checklist-de-aceite).
+- [x] Ligar o front: o mock saiu, e o front chama `/ask` na mesma origem (`apiBaseUrl` vazio). No `ng serve`, o [`proxy.conf.json`](../frontend/proxy.conf.json) manda `/ask` para a API local.
+- [x] No [README](../README.md), acrescentar a API na tabela de Links.
 - [ ] Manter [`mock/ask.json`](./mock/ask.json) no formato do contrato: os testes do front leem esse arquivo e falham se o formato mudar.
 
 ## Contrato: `GET /ask`
@@ -84,7 +84,7 @@ O front mostra o texto de `error` como mensagem da tela de erro, com o botão **
 | --- | --- | --- |
 | `quantidade` inválida | `400` | "Algo deu errado" |
 | Limite de pedidos | `429` | "Limite de pedidos atingido" |
-| Falha ao gerar as palavras (ex.: a OpenAI não respondeu) | `500`, `502` ou `503` | "A API não conseguiu gerar palavras" |
+| Falha ao gerar as palavras (ex.: a Anthropic ou a OpenAI não respondeu) | `500`, `502` ou `503` | "A API não conseguiu gerar palavras" |
 | Outro erro `4xx` | o status certo | "Algo deu errado" |
 
 Casos em que o front decide sozinho:
@@ -101,15 +101,15 @@ A resposta precisa do cabeçalho `Access-Control-Allow-Origin` liberando:
 - `https://vocabulando-*.vercel.app` (prévias dos pull requests na Vercel);
 - `http://localhost:4200` (desenvolvimento).
 
-Como é um GET público, sem cookie nem login, `Access-Control-Allow-Origin: *` também serve.
+Como é um GET público, sem cookie nem login, `Access-Control-Allow-Origin: *` também serve. Na Vercel, front e API ficam na mesma origem, então o CORS só conta se a API for publicada em outro domínio.
 
 ## Checklist de aceite
 
-Antes de ligar o front, confira na URL publicada:
+Depois do deploy com a `AI_API_KEY` cadastrada, confira na URL publicada:
 
 ```bash
-curl -i "https://URL-DA-API/ask?quantidade=3"    # 200, JSON, array com 3 palavras
-curl -i "https://URL-DA-API/ask?quantidade=abc"  # 400 com { "error": "..." }
+curl -i "https://vocabulando.vercel.app/ask?quantidade=3"    # 200, JSON, array com 3 palavras
+curl -i "https://vocabulando.vercel.app/ask?quantidade=abc"  # 400 com { "error": "..." }
 ```
 
 - [ ] `200` com `Content-Type: application/json` e um array com exatamente N itens, para N de 2 a 10.
@@ -117,11 +117,11 @@ curl -i "https://URL-DA-API/ask?quantidade=abc"  # 400 com { "error": "..." }
 - [ ] Cada `useCase` contém a própria `word`.
 - [ ] Erros com status certo e `{ "error": "..." }`.
 - [ ] Resposta com `Access-Control-Allow-Origin` que libera o front.
-- [ ] Rodando o front em `http://localhost:4200` com `apiBaseUrl` apontando para a API e `useMock: false`, os níveis 1 a 4 abrem e o quiz funciona.
+- [ ] Rodando o front em `http://localhost:4200` (`npm start`, com o proxy para a API local), os níveis 1 a 4 abrem e o quiz funciona.
 
 ## Regras do repositório
 
 - A `main` é protegida: trabalhe num branch e abra um pull request. O merge exige os checks ESLint, Prettier, Testes e cobertura e Build, que rodam em todo PR.
-- Mensagens de commit em Conventional Commits, em português (ex.: `feat(api): gera as palavras de GET /ask com a OpenAI`).
-- Segredos só em variável de ambiente do provedor (no Render, em **Environment**). Nada de chave, token ou `.env` no repositório.
+- Mensagens de commit em Conventional Commits, em português (ex.: `feat(api): gera as palavras de GET /ask com o Claude`).
+- Segredos só em variável de ambiente do provedor (na Vercel, em **Settings → Environment Variables**). Nada de chave, token ou `.env` no repositório.
 - Hoje o front só chama `GET /ask`. Se mais alguma regra passar para a API (níveis ou pontuação, por exemplo), o contrato novo precisa ser combinado com o front antes.

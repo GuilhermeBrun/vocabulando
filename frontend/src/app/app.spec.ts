@@ -8,11 +8,9 @@ import { GAME_TIMING } from '@pages/game-board';
 import { Pronunciation, SOUND_STORAGE_KEY } from '@shared/audio';
 import {
   LevelResult,
-  MockWordsApi,
   NOTEBOOK_STORAGE_KEY,
   PROGRESS_STORAGE_KEY,
   WORDS_URL,
-  WordsApi,
 } from '@shared/data-access';
 import { DECK_RANDOM, LEVELS } from '@shared/game';
 
@@ -161,48 +159,6 @@ describe('App (jogo da memória)', () => {
     );
     // Primeira vez no nível: ainda não há recorde para mostrar.
     expect(page.textContent).not.toContain('Recorde:');
-  });
-
-  it('com o banco local (useMock), abre o nível na hora e sem chamar a rede', async () => {
-    await setup([{ provide: WordsApi, useExisting: MockWordsApi }]);
-
-    await click('Jogar Nível 1');
-    expect(page.querySelector('[data-testid="skeleton"]')).toBeNull();
-    expect(page.querySelector('h1')!.textContent).toContain('Estudo do nível 1');
-
-    await startGame();
-    expect(cards()).toHaveLength(4);
-    http.expectNone(() => true);
-  });
-
-  it('com o banco local, a folha vira do menu direto para o estudo (sem passar pelo carregando)', async () => {
-    await setup([{ provide: WordsApi, useExisting: MockWordsApi }]);
-    // Como no navegador: a tela atual é fotografada no quadro seguinte, e só então a nova é desenhada.
-    const viradas: string[] = [];
-    const startViewTransition = (update: () => void) => {
-      const done = new Promise<void>((resolve) =>
-        setTimeout(() => {
-          viradas.push(page.querySelector('h1')!.textContent!.trim());
-          update();
-          resolve();
-        }),
-      );
-      return { ready: done, finished: done, updateCallbackDone: done };
-    };
-    Object.defineProperty(document, 'startViewTransition', {
-      value: startViewTransition,
-      configurable: true,
-    });
-    try {
-      await click('Jogar Nível 1');
-      await new Promise((resolve) => setTimeout(resolve));
-      await fixture.whenStable();
-    } finally {
-      Reflect.deleteProperty(document, 'startViewTransition');
-    }
-
-    expect(viradas).toEqual(['Bora estudar!']);
-    expect(page.querySelector('h1')!.textContent).toContain('Estudo do nível 1');
   });
 
   it('palavra + significado formam par; par errado fecha sozinho', async () => {
@@ -456,11 +412,13 @@ describe('App (jogo da memória)', () => {
     page.querySelector<HTMLButtonElement>('[data-option="curious"]')!.click();
     await fixture.whenStable();
     expect(testId('feedback-quiz')).toContain('isso!');
-    expect(page.querySelector<HTMLButtonElement>('[data-option="borrow"]')!.disabled).toBe(true);
+    // Sem caderno, as alternativas são só as palavras do nível.
+    expect(page.querySelectorAll('[data-option]')).toHaveLength(2);
+    expect(page.querySelector<HTMLButtonElement>('[data-option="improve"]')!.disabled).toBe(true);
 
     await click('Próxima pergunta');
     expect(testId('frase-lacuna')).toBe('I practice English every day to lacuna my speaking.');
-    page.querySelector<HTMLButtonElement>('[data-option="borrow"]')!.click();
+    page.querySelector<HTMLButtonElement>('[data-option="curious"]')!.click();
     await fixture.whenStable();
     expect(testId('feedback-quiz')).toContain('quase!');
     expect(testId('feedback-quiz')).toContain('A resposta é improve (melhorar).');

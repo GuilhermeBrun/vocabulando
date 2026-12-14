@@ -1,5 +1,3 @@
-export * from './mock-words-api';
-export * from './mock-words.constants';
 export * from './word-pictogram.utils';
 export * from './word.types';
 export * from './words-api';

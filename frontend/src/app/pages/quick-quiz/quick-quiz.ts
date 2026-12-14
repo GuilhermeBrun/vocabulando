@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { GameSound, Pronunciation } from '@shared/audio';
 import { Icon, StepProgress } from '@shared/components';
-import { MOCK_WORDS, Word, WordNotebook } from '@shared/data-access';
+import { Word, WordNotebook } from '@shared/data-access';
 import { DECK_RANDOM, meaningOf } from '@shared/game';
 
 import { OPTION_LETTERS, OPTION_STYLES } from './quick-quiz.constants';
@@ -48,7 +48,6 @@ export class QuickQuiz {
         words,
         untracked(() => this.notebook.entries().map((e) => e.word)),
         this.random,
-        MOCK_WORDS,
       ),
   });
   protected readonly index = linkedSignal({ source: this.questions, computation: () => 0 });

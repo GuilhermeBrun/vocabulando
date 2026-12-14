@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validateQuantity } from '../middleware/validation.js';
-import { generateWords } from '../services/openaiService.js';
+import { generateWords } from '../services/wordGenerator.js';
 
 /**
  * @openapi

@@ -8,8 +8,8 @@ import { Word } from './word.types';
 import { parseWordsResponse } from './words-response.utils';
 
 /**
- * Busca palavras em `GET /ask?quantidade=N`. A API do grupo devolve exatamente N palavras.
- * Enquanto ela não existe, `MockWordsApi` responde no lugar.
+ * Busca palavras em `GET /ask?quantidade=N`. A API do grupo (`backend/`) devolve exatamente N
+ * palavras.
  */
 @Service()
 export class WordsApi {
