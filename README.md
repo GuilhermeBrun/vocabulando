@@ -174,7 +174,7 @@ A função usa o código de `backend/`, fora do Root Directory: deixe ligada a o
 - **Build command:** `npm run build`
 - **Publish directory:** `frontend/dist/vocabulando/browser`
 
-A página não tem rotas, então não precisa de regra de rewrite para SPA. A API não vem junto na Netlify: publique `backend/` em outro serviço e preencha `apiBaseUrl` com a URL dela.
+A página não tem rotas, então não precisa de regra de rewrite para SPA. A API não vem junto na Netlify: publique `backend/` em outro serviço, preencha `apiBaseUrl` com a URL dela e acrescente o domínio do front na Netlify às origens liberadas em [`backend/src/config/cors.js`](./backend/src/config/cors.js). Sem isso, o navegador bloqueia as chamadas por CORS.
 
 ## Qualidade
 

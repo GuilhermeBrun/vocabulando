@@ -32,7 +32,7 @@ A API fica em `http://localhost:3000`. Endpoints:
 - `GET /ask?quantidade=2` — gera entre 2 e 10 palavras.
 - `/api-docs` — documentação OpenAPI/Swagger.
 
-Em produção, a API roda na Vercel junto com o front, como a função [`frontend/api/ask.mjs`](../frontend/api/ask.mjs), no mesmo domínio (`https://vocabulando.vercel.app/ask`). Configure `AI_API_KEY` em Settings → Environment Variables do projeto na Vercel. Não publique o arquivo `.env`.
+Em produção, a API roda na Vercel junto com o front, como a função [`frontend/api/ask.mjs`](../frontend/api/ask.mjs), no mesmo domínio (`https://vocabulando.vercel.app/ask`). Lá só `/ask` é publicado: `/health` e `/api-docs` existem apenas na execução local. Configure `AI_API_KEY` em Settings → Environment Variables do projeto na Vercel. Não publique o arquivo `.env`.
 
 ## Testes
 
