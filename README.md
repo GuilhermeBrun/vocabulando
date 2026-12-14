@@ -209,7 +209,7 @@ Para executar a API localmente, consulte o [guia de configuração do backend](.
 
 ## Web Vitals (Lighthouse)
 
-Medido com o Lighthouse 13.8 em https://vocabulando.vercel.app, em 12/12/2026, nos perfis **celular** (Moto G Power emulado, 4G lento e CPU 4× mais lenta) e **desktop**. Performance, Accessibility, Best Practices e SEO ficaram em 100 nos dois.
+Medido com o Lighthouse 13.8 em https://vocabulando.vercel.app, em 14/12/2026, já com o front ligado na API, nos perfis **celular** (Moto G Power emulado, 4G lento e CPU 4× mais lenta) e **desktop**. Foram 3 execuções por perfil; os números abaixo são da execução mediana (pelo LCP). Performance, Accessibility, Best Practices e SEO ficaram em 100 nas 6 execuções.
 
 | Celular | Desktop |
 | --- | --- |
@@ -221,7 +221,7 @@ Relatórios completos em PDF: [celular](./docs/lighthouse/lighthouse-mobile.pdf)
 | --- | --- | --- | --- | --- |
 | **FCP** (First Contentful Paint) | Tempo até aparecer o primeiro texto ou imagem na tela. | ≤ 1,8 s | 0,8 s | 0,2 s |
 | **LCP** (Largest Contentful Paint) | Tempo até aparecer o maior elemento visível (aqui, o título "Bora estudar!" da tela de níveis). Indica quando a página parece carregada. | ≤ 2,5 s | 0,8 s | 0,2 s |
-| **TBT** (Total Blocking Time) | Tempo em que o JavaScript travou a página e impediu cliques entre o FCP e a página ficar interativa. No Lighthouse, faz o papel do INP. | ≤ 200 ms | 20 ms | 0 ms |
+| **TBT** (Total Blocking Time) | Tempo em que o JavaScript travou a página e impediu cliques entre o FCP e a página ficar interativa. No Lighthouse, faz o papel do INP. | ≤ 200 ms | 10 ms | 0 ms |
 | **CLS** (Cumulative Layout Shift) | O quanto o layout pula enquanto carrega. As cartas têm altura fixa e as fontes usam `display=swap` para evitar isso. | ≤ 0,1 | 0,009 | 0,003 |
 | **Speed Index** | Velocidade com que o conteúdo visível vai sendo preenchido. | ≤ 3,4 s | 0,8 s | 0,2 s |
 | **INP** (Interaction to Next Paint) | Tempo entre uma interação (ex.: virar uma carta) e a próxima atualização da tela. Só é medido com usuários reais (Chrome UX Report / PageSpeed Insights), por isso não aparece no Lighthouse. | ≤ 200 ms | — | — |
