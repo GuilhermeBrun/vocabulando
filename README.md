@@ -48,7 +48,7 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 - **Pronúncia:** ao virar a carta em inglês no jogo, o navegador fala a palavra (só com o som ligado). Nas fichas de estudo, a palavra só é falada no botão de ouvir. Nas fichas, no resultado e no caderno, os botões de ouvir falam a palavra e a frase de exemplo. Usa a voz do sistema (Web Speech API), então a voz muda de aparelho para aparelho; sem suporte, os botões não aparecem.
 - **Animações:** cartas distribuídas uma a uma, virada 3D, brilho no par certo, troca de tela como uma folha de caderno virando, com o verso aparecendo na dobra (View Transitions API, onde houver; avança para a esquerda e volta para a direita, conforme `pageTurn` em [`app.utils.ts`](./frontend/src/app/app.utils.ts)) e o nível liberado crescendo na lista. Com "reduzir movimento" ligado no sistema, as animações saem e o tempo aparece direto.
 - **Imagens:** pictogramas do OpenMoji nas cartas em inglês e nos cards do resultado, e duas ilustrações em SVG feitas para o tema (caixa e pilha de fichas).
-- **Carregando e erros:** enquanto a API responde, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a primeira carga pode levar até 1 minuto (a API gratuita pode estar acordando). Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
+- **Carregando e erros:** enquanto a API responde, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a IA está demorando mais que o normal. Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
 - **Acessibilidade:** dá para jogar pelo teclado, e cada carta tem um nome acessível que diz o estado dela.
 
 ## Stack
@@ -151,7 +151,7 @@ npm run format:check   # confere a formatação (npm run format corrige)
 Em [`frontend/src/environments/environment.ts`](./frontend/src/environments/environment.ts):
 
 - `apiBaseUrl`: URL da API de palavras, sem barra no final. Vazio (o padrão) usa a mesma origem do front: na Vercel, `/ask` é a função de [`api/ask.mjs`](./frontend/api/ask.mjs); no `npm start`, o proxy manda para a API local;
-- `requestTimeoutMs`: quanto esperar pela API (60 s, porque hospedagem gratuita pode levar perto de 1 minuto para acordar).
+- `requestTimeoutMs`: quanto esperar pela API (60 s; a IA costuma responder em poucos segundos, e o limite folgado cobre uma resposta mais lenta).
 
 Depois de trocar, gere o build de novo.
 

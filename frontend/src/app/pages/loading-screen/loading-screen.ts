@@ -9,7 +9,7 @@ import { Level, boardLayout } from '@shared/game';
 })
 export class LoadingScreen {
   readonly level = input.required<Level>();
-  // A resposta passou do tempo normal: a API gratuita pode estar acordando.
+  // A resposta passou do tempo normal: a IA costuma responder em poucos segundos.
   readonly slow = input(false);
 
   protected readonly layout = computed(() => boardLayout(this.level().pairs * 2));
