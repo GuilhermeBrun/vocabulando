@@ -1,14 +1,11 @@
-import { createRequire } from 'node:module';
-
 import { createApp } from '../../backend/src/index.js';
-
-// A Vercel só leva para a função os arquivos que ela referencia. Sem o backend/package.json
-// ("type": "module"), o Node lê o código de backend/ como CommonJS e a função não carrega.
-const require = createRequire(import.meta.url);
-require('../../backend/package.json');
 
 // A API de palavras (backend/) publicada como função da Vercel, no mesmo domínio do front.
 // O vercel.json manda GET /ask para cá; a chave da IA vem de AI_API_KEY, nas variáveis da Vercel.
+//
+// O "type": "module" do frontend/package.json é o que faz isto funcionar: o builder da Vercel
+// procura o package.json do backend a partir de frontend/ e, sem esse campo, converte os
+// arquivos de backend/ para CommonJS, que o Node lê como ESM e não acha o createApp.
 const app = createApp();
 
 export default function handler(req, res) {
