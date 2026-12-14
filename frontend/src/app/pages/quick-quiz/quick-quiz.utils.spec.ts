@@ -1,4 +1,4 @@
-import { MOCK_WORDS, Word } from '@shared/data-access';
+import { Word } from '@shared/data-access';
 
 import { buildQuiz, isCorrect, optionState } from './quick-quiz.utils';
 
@@ -26,14 +26,17 @@ describe('buildQuiz', () => {
     ).toEqual(['borrow']);
   });
 
-  it('usa primeiro as palavras estudadas como alternativas erradas, depois o banco local', () => {
-    const studied = [word('brave', 'corajoso')];
-    const [question] = buildQuiz(LEVEL, studied, keepOrder, MOCK_WORDS);
+  it('usa as outras palavras do nível e as estudadas como alternativas erradas, até 4', () => {
+    const studied = [word('brave', 'corajoso'), word('happy', 'feliz'), word('quiet', 'quieto')];
+    const [question] = buildQuiz(LEVEL, studied, keepOrder);
 
-    expect(question.options).toHaveLength(4);
-    expect(question.options).toContain('curious');
-    expect(question.options.slice(0, 3)).toEqual(['curious', 'borrow', 'brave']);
-    expect(new Set(question.options).size).toBe(4);
+    expect(question.options).toEqual(['curious', 'borrow', 'brave', 'happy']);
+  });
+
+  it('com poucas palavras, mostra só as alternativas que existem', () => {
+    const [question] = buildQuiz(LEVEL, [], keepOrder);
+
+    expect(question.options).toEqual(['curious', 'borrow']);
   });
 
   it('não repete a resposta nem usa alternativa com o mesmo significado', () => {
@@ -58,7 +61,11 @@ describe('buildQuiz', () => {
 });
 
 describe('optionState', () => {
-  const [question] = buildQuiz(MOCK_WORDS.slice(0, 1), MOCK_WORDS.slice(1, 4), () => 0.999);
+  const [question] = buildQuiz(
+    [word('curious', 'curioso')],
+    [word('borrow', 'pegar emprestado'), word('brave', 'corajoso'), word('happy', 'feliz')],
+    keepOrder,
+  );
   const right = question.answer.word;
   const wrong = question.options.find((option) => option !== right) ?? '';
   const other = question.options.find((option) => option !== right && option !== wrong) ?? '';

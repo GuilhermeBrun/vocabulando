@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { pictogramFor } from '../../data-access/words/word-pictogram.utils';
 
-/** Caminho do pictograma (OpenMoji) de uma palavra do banco local. */
+/** Caminho do pictograma (OpenMoji) de uma palavra. */
 @Pipe({ name: 'pictogram' })
 export class PictogramPipe implements PipeTransform {
   /**
