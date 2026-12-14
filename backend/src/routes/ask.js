@@ -41,6 +41,8 @@ import { generateWords } from '../services/wordGenerator.js';
  *         description: Limite de pedidos atingido.
  *       502:
  *         description: Falha ao gerar palavras.
+ *       503:
+ *         description: API sem chave da IA configurada ou provedor de IA indisponível.
  */
 export function createAskRouter(wordGenerator = generateWords) {
   const router = Router();

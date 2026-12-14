@@ -462,7 +462,7 @@ describe('App (jogo da memória)', () => {
     expect(saved[0]).toEqual(expect.objectContaining({ mastered: true }));
   });
 
-  it('avisa que a API pode estar acordando quando a resposta demora', async () => {
+  it('avisa que a IA está demorando quando a resposta passa do tempo normal', async () => {
     await setup();
     vi.useFakeTimers();
     clickAndRequest('Jogar Nível 1');

@@ -10,8 +10,7 @@ export const WORDS_ERRORS = {
   timeout: {
     kind: 'timeout',
     title: 'A API demorou demais',
-    message:
-      'A API não respondeu a tempo. Ela pode estar acordando depois de um tempo parada; tente de novo.',
+    message: 'A API não respondeu a tempo. Tente de novo em instantes.',
   },
   network: {
     kind: 'network',

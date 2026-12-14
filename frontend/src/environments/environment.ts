@@ -9,6 +9,6 @@ export const environment = {
    * (`http://localhost:3000`).
    */
   apiBaseUrl: '',
-  /** Hospedagem gratuita pode levar perto de 1 minuto para acordar a API. */
+  /** A IA costuma responder em poucos segundos; o limite folgado cobre uma resposta mais lenta. */
   requestTimeoutMs: 60_000,
 };

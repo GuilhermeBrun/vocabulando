@@ -8,10 +8,10 @@ A API fica nesta pasta (`backend/`). Ela decide quais palavras o jogo usa e cuid
 - [x] Implementar `GET /ask` exatamente como no [contrato](#contrato-get-ask).
 - [x] Liberar o [CORS](#cors) para o front.
 - [x] Guardar a chave da IA em variável de ambiente (`AI_API_KEY`), nunca no código nem em commit. `.env` e `.env.*` já estão no `.gitignore` da raiz (só o `.env.example` entra).
-- [x] Disponibilizar health check em `/health` e documentação Swagger em `/api-docs`.
+- [x] Disponibilizar health check em `/health` e documentação Swagger em `/api-docs` (só na execução local; na Vercel, só `/ask` é publicado).
 - [x] Validar os endpoints automaticamente com `npm test`.
 - [x] Publicar a API na Vercel, no mesmo projeto do front: a função [`frontend/api/ask.mjs`](../frontend/api/ask.mjs) responde em `/ask`.
-- [ ] Cadastrar `AI_API_KEY` nas variáveis de ambiente do projeto na Vercel e passar no [checklist de aceite](#checklist-de-aceite).
+- [x] Cadastrar `AI_API_KEY` nas variáveis de ambiente do projeto na Vercel e passar no [checklist de aceite](#checklist-de-aceite).
 - [x] Ligar o front: o mock saiu, e o front chama `/ask` na mesma origem (`apiBaseUrl` vazio). No `ng serve`, o [`proxy.conf.json`](../frontend/proxy.conf.json) manda `/ask` para a API local.
 - [x] No [README](../README.md), acrescentar a API na tabela de Links.
 - [ ] Manter [`mock/ask.json`](./mock/ask.json) no formato do contrato: os testes do front leem esse arquivo e falham se o formato mudar.
@@ -26,7 +26,7 @@ GET {apiBaseUrl}/ask?quantidade=N
 
 - `quantidade`: quantas palavras o nível precisa, uma por par. A API aceita de 2 a 10; atualmente o front pede 2, 3, 4 ou 5 (níveis 1 a 4).
 - Sem corpo, sem autenticação e sem cabeçalhos especiais. É um GET simples, que não dispara preflight de CORS.
-- O front espera até **60 s** pela resposta. Depois de 5 s, avisa a pessoa de que a API pode estar acordando (hospedagem gratuita costuma dormir quando fica parada).
+- O front espera até **60 s** pela resposta. Depois de 5 s, avisa a pessoa de que a IA está demorando mais que o normal.
 
 ### Resposta de sucesso (`200`)
 
@@ -68,7 +68,7 @@ As regras de vocabulário ficam na API. O front só confere o mínimo e descarta
 - **Textos curtos para caber na carta:** `translation` de preferência com até 30 caracteres. Acima de 70, a letra da carta fica bem pequena.
 - **Português do Brasil** em `translation` e `description`, com acentuação correta.
 
-Os pictogramas das cartas existem só para as palavras do banco local do front. Palavras novas vindas da API aparecem sem pictograma, e isso é esperado.
+Os pictogramas das cartas existem só para uma lista fixa de palavras comuns, em [`word-pictogram.constants.ts`](../frontend/src/app/shared/data-access/words/word-pictogram.constants.ts). Palavras fora dela aparecem sem pictograma, e isso é esperado.
 
 ### Erros
 
@@ -112,11 +112,11 @@ curl -i "https://vocabulando.vercel.app/ask?quantidade=3"    # 200, JSON, array 
 curl -i "https://vocabulando.vercel.app/ask?quantidade=abc"  # 400 com { "error": "..." }
 ```
 
-- [ ] `200` com `Content-Type: application/json` e um array com exatamente N itens, para N de 2 a 10.
-- [ ] Todos os itens com `word`, `translation`, `description` e `useCase` preenchidos, sem `word` nem significado repetidos.
-- [ ] Cada `useCase` contém a própria `word`.
-- [ ] Erros com status certo e `{ "error": "..." }`.
-- [ ] Resposta com `Access-Control-Allow-Origin` que libera o front.
+- [x] `200` com `Content-Type: application/json` e um array com exatamente N itens, para N de 2 a 10.
+- [x] Todos os itens com `word`, `translation`, `description` e `useCase` preenchidos, sem `word` nem significado repetidos.
+- [x] Cada `useCase` contém a própria `word`.
+- [x] Erros com status certo e `{ "error": "..." }`.
+- [x] Resposta com `Access-Control-Allow-Origin` que libera o front.
 - [ ] Rodando o front em `http://localhost:4200` (`npm start`, com o proxy para a API local), os níveis 1 a 4 abrem e o quiz funciona.
 
 ## Regras do repositório
