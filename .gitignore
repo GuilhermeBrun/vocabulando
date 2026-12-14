@@ -10,3 +10,4 @@ dist/
 # Variáveis de ambiente locais
 .env
 .env.*
+!.env.example
