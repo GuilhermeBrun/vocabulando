@@ -17,6 +17,7 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 | --- | --- |
 | Repositório público (front e API) | https://github.com/GuilhermeBrun/vocabulando |
 | Front publicado (Vercel) | https://vocabulando.vercel.app |
+| API de palavras (mesmo projeto da Vercel do front) | https://vocabulando.vercel.app/ask?quantidade=3 |
 | API de palavras (código) | [`backend/`](./backend) |
 
 ## Como funciona o jogo
@@ -49,7 +50,6 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 - **Imagens:** pictogramas do OpenMoji nas cartas em inglês e nos cards do resultado, e duas ilustrações em SVG feitas para o tema (caixa e pilha de fichas).
 - **Carregando e erros:** enquanto a API responde, mostra o esqueleto do tabuleiro. Se a resposta passar de 5 segundos, avisa que a primeira carga pode levar até 1 minuto (a API gratuita pode estar acordando). Em erro (`429`, falha da API, rede, tempo esgotado, formato inesperado ou palavras de menos), mostra a mensagem e o botão **Tentar de novo**.
 - **Acessibilidade:** dá para jogar pelo teclado, e cada carta tem um nome acessível que diz o estado dela.
-- **Modo local:** para desenvolver e testar sem o back, o front tem um banco local com 30 palavras ([`mock-words.constants.ts`](./frontend/src/app/shared/data-access/words/mock-words.constants.ts)), no mesmo formato da API (ver [`backend/mock/ask.json`](./backend/mock/ask.json)). Veja [Configurar a API](#configurar-a-api).
 
 ## Stack
 
@@ -57,7 +57,7 @@ Trabalho final da disciplina **Front-end Engineering (FIAP, turma 11AOJR)**, fei
 | --- | --- |
 | Framework | Angular 22: componentes standalone, signals e sem zone.js |
 | Estilo | Tailwind CSS 4, fontes Nunito e Caveat (Google Fonts) |
-| Dados | API de palavras do grupo (`GET /ask`), em `backend/`; banco local (mock) para desenvolver sem o back |
+| Dados | API de palavras do grupo (`GET /ask`), em `backend/`, publicada como função da Vercel junto com o front; gera as palavras com o Claude Haiku 5.5 ou com o gpt-4o-mini da OpenAI, conforme a chave |
 | Testes | Vitest pelo `ng test`, com `HttpTestingController` |
 | Qualidade | ESLint com as regras de Angular, TypeScript e JSDoc e as do SonarJS (as mesmas do SonarQube), Prettier |
 | Linguagem | TypeScript 6, em modo estrito |
@@ -79,9 +79,11 @@ tf-front-fiap/
 │   │   ├── pictogramas/            # Pictogramas das palavras (OpenMoji, CC BY-SA 4.0)
 │   │   └── ilustracoes/            # Ilustrações SVG do tema
 │   ├── eslint.config.mjs           # Regras do ESLint + SonarJS
-│   ├── vercel.json                 # Build, saída, cache e cabeçalhos de segurança na Vercel
+│   ├── vercel.json                 # Build, saída, cache, cabeçalhos de segurança e rota /ask para a API na Vercel
+│   ├── api/ask.mjs                 # Função da Vercel que publica a API de backend/ em /ask
+│   ├── proxy.conf.json             # No ng serve, manda /ask para a API local (localhost:3000)
 │   └── src/
-│       ├── environments/environment.ts   # useMock, URL da API e timeout
+│       ├── environments/environment.ts   # URL da API e timeout
 │       ├── styles.css                    # Só junta os estilos globais (@import)
 │       ├── styles/                       # tokens, animations, theme-dark, page-turn, base e components/
 │       └── app/
@@ -94,7 +96,7 @@ tf-front-fiap/
 │           │   ├── audio/                # Efeitos sonoros (Web Audio API) e pronúncia (Web Speech API)
 │           │   ├── components/           # icon, speak-button, star-rating, step-progress, word-card, word-notes
 │           │   ├── data-access/
-│           │   │   ├── words/            # GET /ask, mock local, validação da resposta e mensagens de erro
+│           │   │   ├── words/            # GET /ask, validação da resposta e mensagens de erro
 │           │   │   ├── progress/         # Recordes e níveis liberados (localStorage)
 │           │   │   └── notebook/         # Caderno de palavras estudadas (localStorage)
 │           │   ├── directives/on-lines/  # Alinha um bloco às linhas da pauta da página
@@ -109,7 +111,8 @@ tf-front-fiap/
 │               ├── game-board/           # Tabuleiro, com game-card (carta) e game-stats (pares, tempo, jogadas)
 │               ├── level-summary/        # Resultado do nível, com confetti
 │               └── quick-quiz/           # Quiz rápido
-└── backend/                        # API de palavras (GET /ask)
+└── backend/                        # API de palavras (GET /ask), em Express
+    ├── src/services/               # Geração com Claude ou OpenAI, conforme a AI_API_KEY
     └── mock/ask.json               # Exemplo da resposta de GET /ask: o contrato entre a API e o front
 ```
 
@@ -122,6 +125,16 @@ cd frontend
 npm install
 npm start          # http://localhost:4200
 ```
+
+O jogo busca as palavras na API. Para jogar localmente, suba também a API em outro terminal, com a chave da IA no `backend/.env` (veja o [guia do backend](./backend/README.md)):
+
+```bash
+cd backend
+npm install
+npm run dev        # http://localhost:3000
+```
+
+O `npm start` do front repassa `/ask` para `http://localhost:3000` ([`proxy.conf.json`](./frontend/proxy.conf.json)).
 
 Outros comandos, todos dentro de `frontend/`:
 
@@ -137,8 +150,7 @@ npm run format:check   # confere a formatação (npm run format corrige)
 
 Em [`frontend/src/environments/environment.ts`](./frontend/src/environments/environment.ts):
 
-- `apiBaseUrl`: URL da API de palavras, sem barra no final;
-- `useMock`: `false` busca as palavras na API; `true` usa o banco local, sem rede, para desenvolver sem o back;
+- `apiBaseUrl`: URL da API de palavras, sem barra no final. Vazio (o padrão) usa a mesma origem do front: na Vercel, `/ask` é a função de [`api/ask.mjs`](./frontend/api/ask.mjs); no `npm start`, o proxy manda para a API local;
 - `requestTimeoutMs`: quanto esperar pela API (60 s, porque hospedagem gratuita pode levar perto de 1 minuto para acordar).
 
 Depois de trocar, gere o build de novo.
@@ -151,7 +163,10 @@ O repositório está ligado à Vercel: cada merge na `main` publica em produçã
 
 1. Importe o repositório na Vercel.
 2. Em **Root Directory**, escolha `frontend`.
-3. Clique em **Deploy**. O resto vem do [`frontend/vercel.json`](./frontend/vercel.json): instalação com `npm ci`, build com `npm run build`, saída em `dist/vocabulando/browser`, cache de 1 ano para os arquivos com hash (`main-*.js`, `styles-*.css`) e cabeçalhos de segurança. A versão do Node vem do `engines` do `package.json`.
+3. Em **Environment Variables**, cadastre `AI_API_KEY` com a chave da IA: da Anthropic (`sk-ant-...`, usa o Claude Haiku 5.5) ou da OpenAI (usa o gpt-4o-mini).
+4. Clique em **Deploy**. O resto vem do [`frontend/vercel.json`](./frontend/vercel.json): instalação com `npm ci` no front e no `backend/`, build com `npm run build`, saída em `dist/vocabulando/browser`, rota `/ask` para a função da API ([`api/ask.mjs`](./frontend/api/ask.mjs)), cache de 1 ano para os arquivos com hash (`main-*.js`, `styles-*.css`) e cabeçalhos de segurança. A versão do Node vem do `engines` do `package.json`.
+
+A função usa o código de `backend/`, fora do Root Directory: deixe ligada a opção **Include files outside the root directory in the Build Step** (Settings → Build and Deployment → Root Directory), que vem ligada por padrão. Depois de mudar a `AI_API_KEY`, faça um novo deploy para a função receber a chave.
 
 ### Netlify (alternativa)
 
@@ -159,11 +174,11 @@ O repositório está ligado à Vercel: cada merge na `main` publica em produçã
 - **Build command:** `npm run build`
 - **Publish directory:** `frontend/dist/vocabulando/browser`
 
-A página não tem rotas, então não precisa de regra de rewrite para SPA.
+A página não tem rotas, então não precisa de regra de rewrite para SPA. A API não vem junto na Netlify: publique `backend/` em outro serviço e preencha `apiBaseUrl` com a URL dela.
 
 ## Qualidade
 
-A `main` é protegida por um ruleset no GitHub: mudança entra só por pull request, e o merge exige os quatro checks do workflow [`qualidade.yml`](./.github/workflows/qualidade.yml): **ESLint** (com as regras do SonarJS), **Prettier**, **Testes e cobertura** (mínimo de 80%) e **Build**. Hoje são 151 testes, com cerca de 97% das linhas cobertas.
+A `main` é protegida por um ruleset no GitHub: mudança entra só por pull request, e o merge exige os quatro checks do workflow [`qualidade.yml`](./.github/workflows/qualidade.yml): **ESLint** (com as regras do SonarJS), **Prettier**, **Testes e cobertura** (mínimo de 80%) e **Build**. Hoje são 144 testes, com cerca de 97% das linhas cobertas.
 
 ## API de palavras (back-end)
 
@@ -182,9 +197,9 @@ A API fica em [`backend/`](./backend) e é dona dos dados e das regras de vocabu
 
 **Erro:** status HTTP de erro (`429`, `500`…) com `{ "error": "mensagem para o usuário" }`. O front mostra essa mensagem.
 
-Os testes do front leem esse exemplo e conferem que o banco local segue o mesmo formato. Se o formato mudar sem o front acompanhar, o teste falha.
+Os testes do front leem esse exemplo e conferem que o front entende esse formato. Se o formato mudar sem o front acompanhar, o teste falha.
 
-Para executar a API localmente, consulte o [guia de configuração do backend](./backend/README.md). A chave da OpenAI deve ser definida apenas em `backend/.env` local ou nas variáveis de ambiente do provedor de hospedagem.
+Para executar a API localmente, consulte o [guia de configuração do backend](./backend/README.md). A chave da IA (`AI_API_KEY`, da Anthropic ou da OpenAI) deve ser definida apenas em `backend/.env` local ou nas variáveis de ambiente da Vercel.
 
 ## Créditos
 
